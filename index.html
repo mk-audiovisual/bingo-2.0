@@ -1,0 +1,1334 @@
+<!-- Desenvolvido por Claudinho Maceió -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>MK Bingos</title>
+<meta name="description" content="MK Bingos — bingo online com globo 3D, locutor falado e cartelas compartilhadas entre celulares. Um celular é o orador, os outros entram só com a cartela." />
+<meta name="theme-color" content="#000000" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Bungee&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b1a;--panel:#121a3a;--panel2:#1a2350;
+  --text:#eef2ff;--muted:#8a96c8;--accent:#ffd166;--ok:#06d6a0;
+  --shadow:0 20px 60px -20px rgba(0,0,0,.6);
+}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 600px at 80% -10%,#1b2660 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1554 0%,transparent 60%),var(--bg);
+  min-height:100%;overflow-x:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.app{display:grid;grid-template-columns:1fr;gap:16px;padding:14px;max-width:1400px;margin:0 auto}
+@media(min-width:1024px){.app{grid-template-columns:1.1fr 1fr;gap:20px;padding:20px}}
+/* MODO USUÁRIO: foco total na cartela */
+body.role-user .app{grid-template-columns:1fr;max-width:780px;padding:10px;gap:12px}
+body.role-user .globe-wrap{padding:10px;background:transparent;border:none;box-shadow:none;gap:8px}
+body.role-user .globe,body.role-user .history{display:none}
+body.role-user #cardSelectorPanel,body.role-user #panelGlobo{display:none!important}
+body.role-user .right .panel:first-child{padding:10px}
+body.role-user .stat .pill{font-size:11px;padding:6px 10px}
+header.top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ef476f,#ffd166);display:grid;place-items:center;font-weight:900;color:#0b1020;box-shadow:var(--shadow)}
+.mklogo{width:44px;height:44px;border-radius:12px;box-shadow:var(--shadow);object-fit:cover}
+h1{font-size:22px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit;font-weight:700;font-size:14px;color:var(--text);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:10px 14px;cursor:pointer;transition:transform .1s,filter .2s;box-shadow:var(--shadow)}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(135deg,#ef476f,#ffd166);color:#0b1020;border:none}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,.15)}
+button.gold{background:linear-gradient(135deg,#d4af37,#f5d76e);color:#111;border:none}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+
+/* GLOBE 3D */
+.globe-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.globe{position:relative;width:min(90vw,460px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.18),transparent 40%),radial-gradient(circle at 70% 80%,rgba(0,0,0,.5),transparent 50%),conic-gradient(from 0deg,#1a2350,#0c1230,#1a2350);
+  border:6px solid rgba(255,255,255,.08);box-shadow:inset 0 0 80px rgba(0,0,0,.6),0 30px 80px -20px rgba(239,71,111,.25);overflow:hidden;perspective:900px}
+.globe::before{content:"";position:absolute;inset:6%;border-radius:50%;border:2px dashed rgba(255,255,255,.06);z-index:1}
+.globe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.28),transparent 34%),radial-gradient(circle at 72% 82%,rgba(0,0,0,.55),transparent 46%);z-index:3;pointer-events:none}
+.globe .sphere{position:absolute;inset:0;transform-style:preserve-3d;z-index:2}
+.balls{position:absolute;inset:0}
+.ball{position:absolute;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#0b1020;
+  box-shadow:inset -6px -8px 12px rgba(0,0,0,.25),inset 6px 6px 10px rgba(255,255,255,.35),0 6px 12px rgba(0,0,0,.4);transform:translate(-50%,-50%);will-change:transform,opacity}
+.ball.B{background:radial-gradient(circle at 30% 30%,#ffb1c4,#ef476f)}
+.ball.I{background:radial-gradient(circle at 30% 30%,#ffe7a8,#ffd166)}
+.ball.N{background:radial-gradient(circle at 30% 30%,#a8f0d8,#06d6a0)}
+.ball.G{background:radial-gradient(circle at 30% 30%,#a8d8e8,#118ab2);color:#fff}
+.ball.O{background:radial-gradient(circle at 30% 30%,#d8b8f0,#9b5de5);color:#fff}
+.tube{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:28%;height:18%;border-top-left-radius:30px;border-top-right-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-bottom:none;z-index:4}
+/* bola caindo do globo pelo tubo */
+.drop-ball{position:absolute;left:50%;top:78%;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#0b1020;z-index:5;
+  box-shadow:inset -6px -8px 12px rgba(0,0,0,.25),inset 6px 6px 10px rgba(255,255,255,.35),0 8px 16px rgba(0,0,0,.5);
+  animation:dropFall .75s cubic-bezier(.45,.05,.75,.4) forwards}
+.drop-ball.B{background:radial-gradient(circle at 30% 30%,#ffb1c4,#ef476f)}
+.drop-ball.I{background:radial-gradient(circle at 30% 30%,#ffe7a8,#ffd166)}
+.drop-ball.N{background:radial-gradient(circle at 30% 30%,#a8f0d8,#06d6a0)}
+.drop-ball.G{background:radial-gradient(circle at 30% 30%,#a8d8e8,#118ab2);color:#fff}
+.drop-ball.O{background:radial-gradient(circle at 30% 30%,#d8b8f0,#9b5de5);color:#fff}
+@keyframes dropFall{0%{transform:translateY(0) scale(.9);opacity:0}12%{opacity:1}70%{transform:translateY(120px) scale(1.15)}100%{transform:translateY(150px) scale(1.25);opacity:0}}
+.current{display:flex;align-items:center;gap:18px;justify-content:center}
+.current .ball{position:static;transform:none;width:90px;height:90px;font-size:30px}
+.current .letter{font-size:48px;font-weight:900;color:var(--accent);text-shadow:0 4px 20px rgba(255,209,102,.4)}
+.history{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}
+.history .mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0b1020}
+.history .mini.B{background:#ef476f;color:#fff}.history .mini.I{background:#ffd166}
+.history .mini.N{background:#06d6a0}.history .mini.G{background:#118ab2;color:#fff}
+.history .mini.O{background:#9b5de5;color:#fff}
+
+/* USER: bola sorteada estilo cabine */
+body.role-user .current{background:linear-gradient(180deg,#1a2350,#0c1230);padding:14px 22px;border-radius:18px;border:1px solid rgba(255,209,102,.3);box-shadow:0 0 40px rgba(255,209,102,.15)}
+
+/* RIGHT */
+.right{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row label{color:var(--muted);font-size:12px}
+select{font-family:inherit;background:var(--panel);color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px}
+input[type=text]{font-family:inherit;background:var(--panel);color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;font-size:15px;width:100%}
+.stat{display:flex;gap:14px;flex-wrap:wrap}
+.stat .pill{background:var(--panel);padding:8px 12px;border-radius:10px;font-size:12px;color:var(--muted)}
+.stat .pill b{color:var(--text);font-size:14px;margin-left:6px}
+
+/* ===== CARTELA padrão (modo globo) ===== */
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:linear-gradient(180deg,#fafbff,#e9ecff);color:#0b1020;border-radius:18px;padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card .num{font-weight:900;font-size:14px;letter-spacing:1px;color:#3b4280}
+.card .actions{display:flex;gap:6px}
+.card .actions button{padding:4px 10px;font-size:12px;background:#0b1020;color:#fff;border:none;border-radius:8px;box-shadow:none}
+.bingo-header{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.bingo-header span{text-align:center;font-weight:900;font-size:20px;padding:8px 0;border-radius:10px;color:#fff}
+.bingo-header span:nth-child(1){background:#ef476f}
+.bingo-header span:nth-child(2){background:#ffd166;color:#0b1020}
+.bingo-header span:nth-child(3){background:#06d6a0;color:#0b1020}
+.bingo-header span:nth-child(4){background:#118ab2}
+.bingo-header span:nth-child(5){background:#9b5de5}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cell{aspect-ratio:1;background:#fff;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#1a2350;border:1px solid #d8def0;cursor:pointer;transition:transform .08s;user-select:none}
+.cell:hover{transform:scale(1.03)}
+.cell.free{background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020}
+.cell.marked{background:linear-gradient(135deg,#06d6a0,#118ab2);color:#fff;border-color:transparent;position:relative}
+.cell.marked::after{content:"";position:absolute;inset:6px;border-radius:50%;border:3px solid rgba(255,255,255,.6)}
+.card.win{outline:4px solid #ffd166;box-shadow:0 0 60px rgba(255,209,102,.6)}
+
+/* ===== CARTELA CLÁSSICA (modo usuário) - estilo bingo tradicional ===== */
+body.role-user .cards .card{
+  max-width:560px;margin:0 auto;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 28px,rgba(0,0,0,.03) 28px 29px),
+    linear-gradient(180deg,#fffbe8,#f5ebc6);
+  color:#1a0e00;
+  border:3px solid #7a1e1e;
+  border-radius:14px;
+  padding:18px;
+  box-shadow:0 25px 60px -10px rgba(0,0,0,.55),inset 0 0 0 6px #fff,inset 0 0 0 7px #7a1e1e;
+  position:relative;
+}
+body.role-user .cards .card::before{
+  content:"";position:absolute;inset:10px;border:2px dashed rgba(122,30,30,.35);border-radius:8px;pointer-events:none;
+}
+body.role-user .cards .card .head{
+  border-bottom:2px solid #7a1e1e;padding-bottom:8px;margin-bottom:10px;
+}
+body.role-user .cards .card .num{
+  font-family:'Special Elite',serif;color:#7a1e1e;font-size:16px;letter-spacing:2px;
+}
+body.role-user .bingo-header{gap:0;margin-bottom:0;background:#7a1e1e;border-radius:10px 10px 0 0;overflow:hidden;border:2px solid #7a1e1e}
+body.role-user .bingo-header span{
+  font-family:'Bungee',sans-serif;font-size:34px;padding:10px 0;border-radius:0;color:#fffbe8;background:transparent;
+  border-right:2px solid #fffbe8;text-shadow:2px 2px 0 rgba(0,0,0,.3);letter-spacing:2px
+}
+body.role-user .bingo-header span:last-child{border-right:none}
+body.role-user .bingo-header span:nth-child(n){background:transparent;color:#fffbe8}
+body.role-user .grid{gap:0;border:2px solid #7a1e1e;border-top:none;border-radius:0 0 10px 10px;overflow:hidden;background:#7a1e1e}
+body.role-user .cards .cell{
+  aspect-ratio:1;background:#fffbe8;border-radius:0;border:1px solid #7a1e1e;
+  font-family:'Special Elite','Courier New',monospace;font-weight:700;color:#1a0e00;
+  box-shadow:inset 0 0 0 2px #fffbe8;
+  font-size:clamp(20px,6vw,34px);
+}
+body.role-user .cards .cell.free{
+  background:#fffbe8;color:#7a1e1e;font-size:clamp(14px,3.5vw,18px);
+}
+body.role-user .cards .cell.free::before{
+  content:"FREE";font-family:'Bungee',sans-serif;font-size:clamp(12px,3vw,16px);letter-spacing:1px;
+  position:absolute;
+}
+body.role-user .cards .cell.free{position:relative;display:grid;place-items:center}
+body.role-user .cards .cell.marked{background:#fffbe8;color:#1a0e00;position:relative;border-color:#7a1e1e}
+body.role-user .cards .cell.marked::after{
+  content:"";position:absolute;left:50%;top:50%;width:78%;height:78%;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(220,20,60,.85) 55%,rgba(120,0,20,.95));
+  border:none;box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 -4px 8px rgba(0,0,0,.3);
+  mix-blend-mode:multiply;opacity:.92;
+}
+body.role-user .cards .cell.marked{color:#fffbe8;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body.role-user .cards .cell:hover{transform:none;filter:brightness(.97)}
+/* DESTAQUE: célula que corresponde ao número sorteado e ainda não marcada */
+.cell.hint{animation:hintPulse 1.2s ease-in-out infinite;outline:3px solid #ffd166;outline-offset:-2px;z-index:1}
+body.role-user .cards .cell.hint{outline:4px solid #ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.35),0 0 18px rgba(255,209,102,.7) inset}
+@keyframes hintPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.3)}}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;max-height:120px;overflow:auto}
+.tab{padding:6px 10px;border-radius:8px;background:var(--panel);font-size:12px;cursor:pointer;border:1px solid transparent}
+.tab.active{border-color:var(--accent);color:var(--accent)}
+
+.winOverlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(7,11,26,.85);z-index:50;backdrop-filter:blur(8px);padding:20px}
+.winOverlay.on{display:grid}
+.winBox{background:linear-gradient(135deg,#1a2350,#0c1230);border:1px solid rgba(255,209,102,.4);border-radius:24px;padding:24px;max-width:520px;width:100%;text-align:center;box-shadow:0 30px 100px rgba(0,0,0,.6)}
+.winBox h2{font-size:34px;background:linear-gradient(135deg,#ffd166,#ef476f);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.winBox p{color:var(--muted);margin-bottom:14px}
+.winBox .card{margin:0 auto;max-width:380px}
+footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:10px}
+footer b{color:#f5d76e}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:#ef476f}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;width:10px;height:14px;top:-20px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+.roleScreen{position:fixed;inset:0;display:none;place-items:center;background:radial-gradient(1000px 600px at 30% 0%,#241452,transparent),radial-gradient(800px 600px at 80% 100%,#3a0e3c,transparent),#070b1a;z-index:80;padding:20px;overflow:auto}
+.roleScreen.on{display:grid}
+.roleBox{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px;max-width:820px;width:100%;box-shadow:var(--shadow)}
+.roleGrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.roleGrid{grid-template-columns:1fr 1fr}}
+.roleCard{text-align:left;background:linear-gradient(180deg,#1a2350,#0f1530);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px;cursor:pointer;transition:transform .15s,border-color .2s;color:var(--text);font-family:inherit}
+.roleCard:hover{transform:translateY(-3px);border-color:var(--accent)}
+.roleCard .icon{font-size:42px;margin-bottom:10px}
+.roleCard h3{font-size:18px;margin-bottom:6px}
+.roleCard p{color:var(--muted);font-size:13px;line-height:1.5}
+.cardPicker{position:fixed;inset:0;display:none;place-items:center;padding:20px;overflow:auto;background:rgba(7,11,26,.96);z-index:90}
+.cardPicker.on{display:grid}
+.pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:60vh;overflow:auto;padding:4px}
+.pickCard{padding:14px 8px;background:linear-gradient(135deg,#1a2350,#0f1530);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:var(--text);font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;transition:all .15s}
+.pickCard:hover{background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020;border-color:transparent;transform:scale(1.05)}
+
+/* ===== MK Bingos: sala, jogadores, voz ===== */
+.joinForm{display:none;margin-top:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,209,102,.25);border-radius:16px;padding:16px}
+.joinForm.on{display:block}
+.joinForm label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+.joinForm .err{color:#ff8a8a;font-size:13px;min-height:18px;margin-top:6px}
+.roomBox{background:linear-gradient(135deg,#1a2350,#0c1230);border:1px solid rgba(255,209,102,.4);border-radius:16px;padding:14px;text-align:center}
+.roomBox .code{font-size:30px;font-weight:900;letter-spacing:3px;color:var(--accent);text-shadow:0 4px 20px rgba(255,209,102,.4)}
+.roomBox .sub2{color:var(--muted);font-size:12px;margin-top:4px}
+.playersList{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.playerRow{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font-size:14px}
+.playerRow .pname{font-weight:700}
+.playerRow .pcard{color:var(--muted);font-size:12px}
+.playerRow .pprog{color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap}
+.playerRow.hot{border-color:var(--accent);box-shadow:0 0 18px rgba(255,209,102,.25)}
+.voiceRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voiceRow select{max-width:220px}
+.gameOverBanner{display:none;background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020;border-radius:16px;padding:16px;text-align:center;font-weight:900;font-size:18px;margin-bottom:12px}
+.gameOverBanner.on{display:block}
+#mk-dev-credit{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+#mk-dev-credit b{color:#f5d76e}
+</style>
+</head>
+<body>
+<!-- TRAVA DE LOGIN — Central de Uso MK (Supabase) -->
+<style>
+#mk-gate{position:fixed;inset:0;z-index:2147483647;background:#0b1220;color:#e8ecf4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#mk-gate *{box-sizing:border-box}
+#mk-gate .mk-box{width:100%;max-width:360px;background:#111a2e;border:1px solid #d4af37;border-radius:16px;padding:24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#mk-gate h1{font-size:20px;margin:0 0 6px;color:#f5d76e}
+#mk-gate p{font-size:14px;color:#aab4c8;margin:0 0 14px;line-height:1.5}
+#mk-gate input{width:100%;padding:12px;border-radius:10px;border:1px solid #33415e;background:#0a0f1e;color:#fff;font-size:16px;margin-bottom:10px}
+#mk-gate button{width:100%;padding:12px;border-radius:10px;border:none;background:#d4af37;color:#111;font-weight:bold;font-size:16px;cursor:pointer}
+#mk-gate button:disabled{opacity:.5;cursor:not-allowed}
+#mk-gate .mk-link{background:none;border:none;color:#7fb3ff;font-size:13px;cursor:pointer;margin-top:12px;padding:6px;width:auto}
+#mk-gate .mk-err{color:#ff8a8a;font-size:13px;min-height:18px;margin:4px 0 8px}
+#mk-gate .mk-ok{color:#7be495;font-size:13px;min-height:18px;margin:4px 0 8px}
+#mk-gate .mk-logo{font-size:40px;margin-bottom:8px}
+#mk-gate .mk-spin{width:34px;height:34px;border:3px solid #33415e;border-top-color:#d4af37;border-radius:50%;margin:14px auto;animation:mkspin 1s linear infinite}
+@keyframes mkspin{to{transform:rotate(360deg)}}
+</style>
+<div id="mk-gate" role="dialog" aria-label="Acesso restrito">
+  <div class="mk-box" id="mk-gate-check">
+    <div class="mk-logo">🔒</div>
+    <h1>Verificando acesso...</h1>
+    <div class="mk-spin"></div>
+    <p>Um momento, conferindo com a Central.</p>
+  </div>
+  <div class="mk-box" id="mk-gate-locked" style="display:none">
+    <div class="mk-logo">⛔</div>
+    <h1>Sistema travado</h1>
+    <p>Este sistema foi travado pelo administrador. Fale com o Claudinho para liberar o acesso.</p>
+  </div>
+  <div class="mk-box" id="mk-gate-login" style="display:none">
+    <div class="mk-logo">🔐</div>
+    <h1>Entrar no sistema</h1>
+    <p>Digite seu login e sua senha para continuar.</p>
+    <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
+    <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
+    <div class="mk-err" id="mk-gate-err"></div>
+    <button id="mk-gate-btn" type="button">Entrar</button>
+    <button class="mk-link" id="mk-gate-forgot-link" type="button">Esqueci a senha</button>
+  </div>
+  <div class="mk-box" id="mk-gate-forgot" style="display:none">
+    <div class="mk-logo">🔑</div>
+    <h1>Esqueci a senha</h1>
+    <p>Digite seu login e uma nova senha. O administrador precisa aprovar na Central.</p>
+    <input id="mk-gate-fuser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
+    <input id="mk-gate-fpass" type="password" placeholder="Nova senha" autocomplete="new-password">
+    <div class="mk-err" id="mk-gate-ferr"></div>
+    <div class="mk-ok" id="mk-gate-fok"></div>
+    <button id="mk-gate-fbtn" type="button">Pedir nova senha</button>
+    <button class="mk-link" id="mk-gate-back-link" type="button">Voltar para o login</button>
+  </div>
+</div>
+
+<div class="roleScreen on" id="roleScreen">
+  <div class="roleBox">
+    <div class="brand" style="justify-content:center;margin-bottom:18px">
+      <img class="mklogo" src="icon-192.png" alt="MK Bingos" style="width:56px;height:56px;border-radius:14px">
+      <h1 style="font-size:26px">MK Bingos</h1>
+    </div>
+    <p class="sub" style="text-align:center;margin-bottom:22px">Um celular é o orador e sorteia as bolas. Os outros entram só com a cartela — tudo ligado em tempo real.</p>
+    <div class="roleGrid">
+      <button class="roleCard" id="chooseGlobo">
+        <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
+        <p>Quem comanda o bingo: cria a sala, sorteia as bolas, controla o jogo e vê os jogadores.</p>
+      </button>
+      <button class="roleCard" id="chooseUser">
+        <div class="icon">🎟</div><h3>Entrar com a CARTELA</h3>
+        <p>Jogador: cadastra o nome, entra na sala e a cartela é sorteada automaticamente para você.</p>
+      </button>
+    </div>
+
+    <div class="joinForm" id="joinForm">
+      <h3 style="text-align:center">🎟 Entrar com a cartela</h3>
+      <label for="playerName">Seu nome</label>
+      <input type="text" id="playerName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
+      <label for="roomCode">Código da sala</label>
+      <input type="text" id="roomCode" placeholder="Ex.: BINGO-4821" maxlength="12" autocomplete="off" autocapitalize="characters">
+      <p class="sub" style="margin-top:8px">Sua cartela é sorteada automaticamente e não se repete na sala — quantos jogadores vierem, cabem.</p>
+      <div class="err" id="joinErr"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="gold" id="btnJoin" style="flex:1">Sortear minha cartela e entrar</button>
+        <button class="ghost" id="btnJoinBack">Voltar</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:18px">
+      <button class="ghost" id="btnLocal" style="font-size:13px">Jogar no mesmo aparelho (modo local, sem sala)</button>
+    </div>
+  </div>
+
+  <div class="cardPicker" id="cardPicker">
+    <div class="roleBox" style="max-width:720px">
+      <h2 style="text-align:center;margin-bottom:6px">Escolha o número da sua cartela</h2>
+      <p class="sub" style="text-align:center;margin-bottom:16px">50 cartelas predefinidas. Você jogará com a cartela escolhida.</p>
+      <div class="pickGrid" id="cardPickerGrid"></div>
+      <div style="text-align:center;margin-top:16px"><button class="ghost" id="backRole">Voltar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <header class="top">
+    <div class="brand">
+      <img class="mklogo" src="icon-192.png" alt="MK Bingos">
+      <div><h1>MK Bingos</h1>
+        <div class="sub"><span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div id="controlsGlobo" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnDraw" class="primary">🎱 Sortear bola</button>
+        <button id="btnAuto">▶ Automático</button>
+        <button id="btnReset" class="ghost">↻ Reiniciar</button>
+      </div>
+      <button id="btnVoice" class="ghost" title="Liga/desliga o locutor">🔊 Locutor: on</button>
+      <button id="switchRole" class="ghost">↔ Trocar papel</button>
+      <button id="btnLeaveRoom" class="ghost" style="display:none">Sair da sala</button>
+    </div>
+  </header>
+
+  <section class="panel globe-wrap">
+    <div class="gameOverBanner" id="gameOverBanner"></div>
+    <div class="globe" id="globe"><div class="sphere" id="sphere"><div class="balls" id="balls"></div></div><div class="tube"></div></div>
+    <div class="current" id="current"><div class="letter">—</div></div>
+    <div class="history" id="history"></div>
+    <div id="globeWinner"></div>
+  </section>
+
+  <aside class="right">
+    <section class="panel" id="roomPanel" style="display:none">
+      <div class="roomBox">
+        <div class="sub2">Código da sala — passe para os jogadores</div>
+        <div class="code" id="roomCodeBig">—</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+          <button class="gold" id="btnCopyCode" style="padding:8px 14px">📋 Copiar código</button>
+          <button class="ghost" id="btnShareLink" style="padding:8px 14px">🔗 Copiar link da sala</button>
+        </div>
+      </div>
+      <div style="margin-top:14px"><strong>Jogadores na sala (<span id="playerCount">0</span>)</strong>
+        <div class="playersList" id="playersList"><div class="sub">Ninguém entrou ainda. Passe o código da sala.</div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="justify-content:space-between">
+        <div class="stat">
+          <div class="pill">Sorteadas <b id="drawnCount">0</b></div>
+          <div class="pill">Restantes <b id="remaining">75</b></div>
+          <div class="pill">Vencedoras <b id="winners">—</b></div>
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:12px 0" />
+      <div class="row" id="panelGlobo">
+        <label>Velocidade</label>
+        <select id="speed">
+          <option value="5000">Lenta (5s)</option>
+          <option value="3500" selected>Normal (3.5s)</option>
+          <option value="2000">Rápida (2s)</option>
+          <option value="1000">Turbo (1s)</option>
+        </select>
+        <label>Modo de vitória</label>
+        <select id="mode">
+          <option value="full" selected>Cartela cheia</option>
+          <option value="line">Linha / Coluna / Diagonal</option>
+        </select>
+        <label><input type="checkbox" id="autoMark" /> Marcar automaticamente</label>
+      </div>
+      <div class="row voiceRow" style="margin-top:12px">
+        <label>🎙 Voz do locutor</label>
+        <select id="voiceSelect" title="Escolha a voz mais natural do aparelho"></select>
+      </div>
+    </section>
+
+    <section class="panel" id="cardSelectorPanel">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <strong>Cartelas em jogo (50 predefinidas)</strong>
+        <div class="controls">
+          <button id="random3" class="ghost">🎲 3 aleatórias</button>
+          <button id="selectAll" class="ghost">Todas</button>
+          <button id="clearSel" class="ghost">Limpar</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </section>
+
+    <section class="panel"><div class="cards" id="cards"></div></section>
+  </aside>
+
+  <footer id="mk-dev-credit">Desenvolvido por <b>Claudinho Maceió</b></footer>
+  <footer style="padding-top:0"><span id="syncStatus">MK Bingos — globo 3D e cartelas compartilhadas</span></footer>
+</div>
+
+<div class="winOverlay" id="winOverlay"><div class="winBox" id="winBox"></div></div>
+<div class="confetti" id="confetti"></div>
+
+<!-- Desenvolvido por Claudinho Maceió -->
+<script>
+(function(){var NAME="Claudinho Maceió";
+  function fix(){var f=document.getElementById("mk-dev-credit");
+    if(!f){f=document.createElement("footer");f.id="mk-dev-credit";
+      document.body.appendChild(f);}
+    if(f.textContent.indexOf(NAME)===-1)
+      f.innerHTML='Desenvolvido por <b>'+NAME+'</b>';}
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+  setInterval(fix,5000);fix();})();
+</script>
+
+<script>
+/* Rastreador de uso — Central de Uso MK (tabela uso_mk) */
+(function(){
+  var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  window.__mkTrackUso=function(evento){
+    try{
+      var body={app:"bingo-2.0",event:evento,device:navigator.userAgent||"web"};
+      var s=null;try{s=JSON.parse(localStorage.getItem("mk-sessao-bingo-2.0")||"null")}catch(e){}
+      if(s&&s.nome)body.usuario=s.nome;
+      fetch(SB_URL+"/rest/v1/uso_mk",{method:"POST",
+        headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify(body)}).catch(function(){});
+    }catch(e){}
+  };
+  window.__mkTrackUso("abriu");
+})();
+</script>
+
+<script>
+/* TRAVA DE LOGIN — Central de Uso MK (Supabase). Só pede login se existir
+   login ativo para o sistema bingo-2.0; sem login ativo, abre normal. */
+(function(){
+"use strict";
+var APP = "bingo-2.0";
+var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+var SES_KEY = "mk-sessao-" + APP;
+var TRAVA_KEY = "mk-trava-" + APP;
+var LOGINS_KEY = "mk-logins-" + APP;
+var BLOQ_KEY = "mk-bloq-" + APP;
+var SES_HORAS = 12;
+var MAX_TENT = 5;
+var BLOQ_MIN = 15;
+function $(id){ return document.getElementById(id); }
+function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function show(id){ ["mk-gate-check","mk-gate-locked","mk-gate-login","mk-gate-forgot"].forEach(function(x){ var el = $(x); if(el) el.style.display = (x === id) ? "" : "none"; }); }
+function liberar(){ var g = $("mk-gate"); if(g) g.style.display = "none"; }
+function headers(){ return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" }; }
+function fetchTimeout(url, opts, ms){
+  var c = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var t = null;
+  if(c){ t = setTimeout(function(){ try { c.abort(); } catch(e){} }, ms || 5000); }
+  var o = opts || {};
+  if(c) o.signal = c.signal;
+  return fetch(url, o).then(function(r){ if(t) clearTimeout(t); return r; }, function(e){ if(t) clearTimeout(t); throw e; });
+}
+function sha256hex(str){
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(buf){
+      return Array.from(new Uint8Array(buf)).map(function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    });
+  }
+  return Promise.reject(new Error("SHA-256 indisponivel"));
+}
+function temSistema(sistemas, codigo){
+  if(!sistemas) return false;
+  return String(sistemas).split(",").map(function(s){ return s.trim(); }).indexOf(codigo) !== -1;
+}
+function sessaoValida(){
+  var s = lsGet(SES_KEY);
+  return !!(s && s.nome && s.exp && Date.now() < s.exp);
+}
+function bloqueioAtivo(){
+  var b = lsGet(BLOQ_KEY);
+  if(b && b.ate && Date.now() < b.ate){ return Math.ceil((b.ate - Date.now()) / 60000); }
+  if(b && b.ate && Date.now() >= b.ate){ lsDel(BLOQ_KEY); }
+  return 0;
+}
+function registrarFalha(){
+  var b = lsGet(BLOQ_KEY) || { n: 0, ate: 0 };
+  b.n = (b.n || 0) + 1;
+  if(b.n >= MAX_TENT){ b.ate = Date.now() + BLOQ_MIN * 60000; b.n = 0; }
+  lsSet(BLOQ_KEY, b);
+  return bloqueioAtivo();
+}
+function validarLogin(registro, senhaHash){
+  if(!registro) return false;
+  if(registro.ativo !== true) return false;
+  if(!temSistema(registro.sistemas, APP)) return false;
+  return String(registro.senha_hash || "") === String(senhaHash || "");
+}
+function entrar(){
+  var mins = bloqueioAtivo();
+  var errEl = $("mk-gate-err");
+  if(mins > 0){ errEl.textContent = "Muitas tentativas erradas. Tente novamente em " + mins + " min."; return; }
+  var login = ($("mk-gate-user").value || "").trim().toLowerCase();
+  var senha = $("mk-gate-pass").value || "";
+  if(!login || !senha){ errEl.textContent = "Digite o login e a senha."; return; }
+  var btn = $("mk-gate-btn");
+  btn.disabled = true; btn.textContent = "Entrando...";
+  errEl.textContent = "";
+  sha256hex(login + "|" + senha).then(function(hash){
+    return fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
+      .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function(rows){
+        var reg = (rows && rows[0]) || null;
+        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome, login: login }; }
+        return { ok: false };
+      })
+      .catch(function(){
+        var cache = lsGet(LOGINS_KEY) || [];
+        var reg2 = null;
+        for(var i = 0; i < cache.length; i++){ if(cache[i].login === login){ reg2 = cache[i]; break; } }
+        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, login: login, offline: true }; }
+        if(!reg2){ throw new Error("sem-conexao"); }
+        return { ok: false };
+      });
+  }).then(function(res){
+    btn.disabled = false; btn.textContent = "Entrar";
+    if(res && res.ok){
+      lsSet(SES_KEY, { nome: res.nome, login: res.login, exp: Date.now() + SES_HORAS * 3600 * 1000 });
+      liberar();
+    } else {
+      var m = registrarFalha();
+      if(m > 0){ errEl.textContent = "Login ou senha errados. Aparelho bloqueado por " + BLOQ_MIN + " minutos."; }
+      else { errEl.textContent = "Login ou senha errados."; }
+    }
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = "Entrar";
+    if(e && e.message === "sem-conexao"){ errEl.textContent = "Sem internet. Verifique a conexao e tente novamente."; }
+    else { errEl.textContent = "Nao consegui verificar. Tente novamente."; }
+  });
+}
+function pedirReset(){
+  var login = ($("mk-gate-fuser").value || "").trim().toLowerCase();
+  var nova = $("mk-gate-fpass").value || "";
+  var errEl = $("mk-gate-ferr"), okEl = $("mk-gate-fok");
+  errEl.textContent = ""; okEl.textContent = "";
+  if(!login || !nova){ errEl.textContent = "Digite o login e a nova senha."; return; }
+  if(nova.length < 4){ errEl.textContent = "A nova senha precisa ter ao menos 4 caracteres."; return; }
+  var btn = $("mk-gate-fbtn");
+  btn.disabled = true; btn.textContent = "Enviando...";
+  fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=login", { headers: headers() }, 5000)
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      if(!rows || !rows.length){ throw new Error("login-nao-encontrado"); }
+      return sha256hex(login + "|" + nova);
+    })
+    .then(function(hash){
+      return fetchTimeout(SB_URL + "/rest/v1/reset_solicitacoes", { method: "POST", headers: headers(), body: JSON.stringify({ login: login, nova_senha_hash: hash, status: "pendente" }) }, 5000);
+    })
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r; })
+    .then(function(){
+      btn.disabled = false; btn.textContent = "Pedir nova senha";
+      okEl.textContent = "Pedido enviado. O administrador precisa aprovar na Central.";
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = "Pedir nova senha";
+      if(e && e.message === "login-nao-encontrado"){ errEl.textContent = "Login nao encontrado."; }
+      else { errEl.textContent = "Sem internet ou erro ao enviar. Tente novamente."; }
+    });
+}
+function main(){
+  $("mk-gate-btn").addEventListener("click", entrar);
+  $("mk-gate-user").addEventListener("keydown", function(e){ if(e.key === "Enter"){ $("mk-gate-pass").focus(); } });
+  $("mk-gate-pass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ entrar(); } });
+  $("mk-gate-forgot-link").addEventListener("click", function(){ show("mk-gate-forgot"); });
+  $("mk-gate-back-link").addEventListener("click", function(){ show("mk-gate-login"); });
+  $("mk-gate-fbtn").addEventListener("click", pedirReset);
+  show("mk-gate-check");
+  fetchTimeout(SB_URL + "/rest/v1/sistemas?codigo=eq." + encodeURIComponent(APP) + "&select=travado", { headers: headers() }, 5000)
+    .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){ return !!(rows && rows[0] && rows[0].travado === true); })
+    .catch(function(){ return null; })
+    .then(function(travado){
+      var cache = lsGet(TRAVA_KEY) || {};
+      if(travado === null){ travado = cache.travado === true; }
+      if(travado === true){
+        lsSet(TRAVA_KEY, { travado: true, temLogin: cache.temLogin === true, ts: Date.now() });
+        show("mk-gate-locked");
+        return;
+      }
+      if(sessaoValida()){ liberar(); return; }
+      return fetchTimeout(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
+        .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(rows){
+          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP); });
+          var temLogin = lista.length > 0;
+          lsSet(TRAVA_KEY, { travado: false, temLogin: temLogin, ts: Date.now() });
+          if(temLogin){ lsSet(LOGINS_KEY, lista); show("mk-gate-login"); }
+          else { lsDel(LOGINS_KEY); liberar(); }
+        })
+        .catch(function(){
+          var c2 = lsGet(TRAVA_KEY) || {};
+          if(c2.temLogin === true){ show("mk-gate-login"); }
+          else { liberar(); }
+        });
+    })
+    .catch(function(){ liberar(); });
+}
+try { main(); } catch(e){ try { liberar(); } catch(e2){} }
+})();
+</script>
+
+<script>
+/* ================= MK Bingos — jogo + multiplayer ================= */
+const LETTERS=['B','I','N','G','O'];
+const RANGES={B:[1,15],I:[16,30],N:[31,45],G:[46,60],O:[61,75]};
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function generateCard(seed){const r=mulberry32(seed);const cols=LETTERS.map(L=>{const[lo,hi]=RANGES[L];const p=[];for(let n=lo;n<=hi;n++)p.push(n);return shuffle(p,r).slice(0,5)});cols[2][2]='FREE';const g=[];for(let i=0;i<5;i++){const row=[];for(let c=0;c<5;c++)row.push(cols[c][i]);g.push(row)}return g}
+const CARDS=Array.from({length:50},(_,i)=>({id:i+1,grid:generateCard(1000+i)}));
+const _cardCache={};
+function getCard(id){id=+id;if(id>=1&&id<=50)return CARDS[id-1];
+  if(!_cardCache[id])_cardCache[id]={id:id,grid:generateCard(1000+id)};
+  return _cardCache[id];}
+function cardNumbers(card){return card.grid.flat().filter(v=>v!=='FREE')}
+
+function shuffleAll(){const a=[];for(let n=1;n<=75;n++)a.push(n);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function letterFor(n){for(const L of LETTERS){const[lo,hi]=RANGES[L];if(n>=lo&&n<=hi)return L}}
+function loadMarks(){try{const v=JSON.parse(localStorage.getItem('bingo.marks'))||{};const o={};for(const k in v)o[k]=new Set(v[k]);return o}catch{return{}}}
+function saveMarks(){const o={};for(const k in state.marks)o[k]=[...state.marks[k]];localStorage.setItem('bingo.marks',JSON.stringify(o))}
+
+/* ---------- Supabase (mesmo projeto da Central) ---------- */
+var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
+var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+function sbHeaders(){return{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"}}
+function sbFetch(url,opts,ms){
+  var c=(typeof AbortController!=="undefined")?new AbortController():null;
+  var t=null;if(c){t=setTimeout(function(){try{c.abort()}catch(e){}},ms||8000)}
+  var o=opts||{};if(c)o.signal=c.signal;
+  return fetch(url,o).then(function(r){if(t)clearTimeout(t);return r},
+    function(e){if(t)clearTimeout(t);throw e});
+}
+function sbGet(path){return sbFetch(SB_URL+"/rest/v1/"+path,{headers:sbHeaders()},8000)
+  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+function sbPost(table,body,prefer){
+  var h=sbHeaders();if(prefer)h.Prefer=prefer;
+  return sbFetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:h,body:JSON.stringify(body)},8000)
+  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}})})}
+function sbPatch(path,body,prefer){
+  var h=sbHeaders();if(prefer)h.Prefer=prefer;
+  return sbFetch(SB_URL+"/rest/v1/"+path,{method:"PATCH",headers:h,body:JSON.stringify(body)},8000)
+  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}})})}
+function sbDelete(path){
+  return sbFetch(SB_URL+"/rest/v1/"+path,{method:"DELETE",headers:sbHeaders()},8000)
+  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r})}
+
+const state={
+  role:localStorage.getItem('bingo.role')||null,
+  userCardId:+localStorage.getItem('bingo.userCard')||null,
+  playerName:localStorage.getItem('bingo.playerName')||'',
+  roomId:localStorage.getItem('bingo.room')||'',
+  drawn:[],available:shuffleAll(),spinning:false,autoTimer:null,
+  speed:3500,winMode:'full',selectedCardIds:[],marks:loadMarks(),autoMark:false,winners:[],
+  room:null,            /* {id, mode:'orador'|'jogador', playerName, playerCardId} */
+  sbOnline:true,pollTimer:null,pendingDraws:[],gameOver:false,winner:null,
+  players:[],playerMarks:{},playerNames:{},claimed:false,
+  globeAngle:0,globePts:[],globeEls:[],globeFast:false,
+  voiceOn:localStorage.getItem('bingo.voiceOn')!=='0',
+  voiceName:localStorage.getItem('bingo.voiceName')||''
+};
+
+const bc=('BroadcastChannel'in window)?new BroadcastChannel('bingo-room'):null;
+function netSend(m){try{bc&&bc.postMessage(m)}catch{}}
+if(bc){bc.onmessage=(e)=>{const m=e.data;
+  if(m.type==='draw')applyRemoteDraw(m.n);
+  if(m.type==='reset')doReset(false);
+  if(m.type==='sync-request'&&state.role==='globo'&&!state.room)netSend({type:'sync-state',drawn:state.drawn});
+  if(m.type==='sync-state'&&state.drawn.length===0&&m.drawn.length)m.drawn.forEach(d=>applyRemoteDraw(d.n));
+  if(m.type==='winner')showWinnerFromRemote(m.cardId);
+}}
+
+const $=s=>document.querySelector(s);
+function track(ev){try{window.__mkTrackUso&&window.__mkTrackUso(ev)}catch(e){}}
+
+/* ---------- Locutor: a voz mais humana que o aparelho tiver ---------- */
+function scoreVoice(v){
+  var name=(v.name||'')+' '+(v.voiceURI||'');
+  var s=0;
+  if(/^pt[-_]BR/i.test(v.lang))s+=6;else if(/^pt/i.test(v.lang))s+=2;else return -100;
+  if(/google/i.test(name))s+=10;
+  if(/natural|neural/i.test(name))s+=8;
+  if(/online/i.test(name))s+=4;
+  if(/microsoft/i.test(name))s+=3;
+  if(/desktop/i.test(name))s-=6;
+  if(/compact/i.test(name))s-=4;
+  return s;
+}
+function bestPtVoice(){
+  if(!('speechSynthesis'in window))return null;
+  var vs=speechSynthesis.getVoices()||[];
+  var best=null,bestScore=-100;
+  vs.forEach(function(v){var s=scoreVoice(v);if(s>bestScore){bestScore=s;best=v}});
+  return bestScore>0?best:(vs.find(function(v){return /^pt/i.test(v.lang)})||null);
+}
+function fillVoiceSelect(){
+  var sel=$('#voiceSelect');if(!sel||!('speechSynthesis'in window))return;
+  var vs=(speechSynthesis.getVoices()||[]).filter(function(v){return /^pt/i.test(v.lang)});
+  if(!vs.length){sel.innerHTML='<option value="">Sem voz em português neste aparelho</option>';return}
+  var cur=state.voiceName;
+  sel.innerHTML=vs.map(function(v){
+    var sc=scoreVoice(v);
+    var tag=sc>=14?' ★ mais natural':'';
+    return '<option value="'+v.name.replace(/"/g,'')+'"'+(v.name===cur?' selected':'')+'>'+v.name+' ('+v.lang+')'+tag+'</option>';
+  }).join('');
+  if(!cur){var b=bestPtVoice();if(b){state.voiceName=b.name;localStorage.setItem('bingo.voiceName',b.name);sel.value=b.name}}
+}
+function speak(t){
+  if(!state.voiceOn||!('speechSynthesis'in window))return;
+  try{
+    var u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.95;
+    var vs=speechSynthesis.getVoices()||[];
+    var v=vs.find(function(x){return x.name===state.voiceName})||bestPtVoice();
+    if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis'in window){
+  try{speechSynthesis.onvoiceschanged=function(){fillVoiceSelect()}}catch(e){}
+}
+
+/* ---------- Globo 3D ---------- */
+function globeRadius(){var g=$('#globe');return g?(g.clientWidth/2-32):180}
+function buildGlobePts(){
+  var rem=state.available.slice(0,16);
+  var n=rem.length;state.globePts=[];
+  for(var i=0;i<n;i++){
+    var y=1-(i/Math.max(1,n-1))*2;
+    var r=Math.sqrt(Math.max(0,1-y*y));
+    var th=2.399963*i; /* ângulo dourado: pontos bem espalhados na esfera */
+    state.globePts.push({n:rem[i],letter:letterFor(rem[i]),
+      x:Math.cos(th)*r,y:y,z:Math.sin(th)*r});
+  }
+}
+function renderGlobeBalls(){
+  var el=$('#balls');if(!el)return;el.innerHTML='';
+  buildGlobePts();state.globeEls=[];
+  state.globePts.forEach(function(p){
+    var b=document.createElement('div');
+    b.className='ball '+p.letter;b.textContent=p.n;el.appendChild(b);state.globeEls.push(b);
+  });
+}
+function globeTick(){
+  var R=globeRadius();
+  state.globeAngle+=state.globeFast?0.09:0.008;
+  var ca=Math.cos(state.globeAngle),sa=Math.sin(state.globeAngle);
+  for(var i=0;i<state.globePts.length;i++){
+    var p=state.globePts[i],el=state.globeEls[i];if(!el)continue;
+    var x2=p.x*ca+p.z*sa, z2=-p.x*sa+p.z*ca;
+    var d=(z2+1)/2; /* 0 = atrás, 1 = na frente */
+    var s=0.72+0.28*d, op=0.30+0.70*d;
+    el.style.left=(50+x2*46)+'%';
+    el.style.top=(50+p.y*46)+'%';
+    el.style.transform='translate(-50%,-50%) scale('+s.toFixed(2)+')';
+    el.style.opacity=op.toFixed(2);
+    el.style.zIndex=Math.round(d*10);
+  }
+  requestAnimationFrame(globeTick);
+}
+function dropBall(n,L){
+  var wrap=document.querySelector('.globe-wrap');var g=$('#globe');
+  if(!wrap||!g)return;
+  var d=document.createElement('div');
+  d.className='drop-ball '+L;d.textContent=n;
+  d.style.top=Math.max(0,(g.offsetTop+g.offsetHeight-46))+'px';
+  wrap.appendChild(d);
+  setTimeout(function(){try{d.remove()}catch(e){}},850);
+}
+window.addEventListener('resize',function(){/* o raio é lido a cada quadro */});
+
+/* ---------- Jogo (base original, preservada) ---------- */
+function showRoleScreen(){$('#roleScreen').classList.add('on');$('#app').style.display='none'}
+function hideRoleScreen(){$('#roleScreen').classList.remove('on');$('#app').style.display='grid'}
+
+function applyRole(){
+  var isGlobo=state.role==='globo';
+  var inRoom=!!state.room;
+  document.body.classList.toggle('role-globo',isGlobo);
+  document.body.classList.toggle('role-user',!isGlobo);
+  if(isGlobo){
+    $('#roleBadge').textContent=inRoom?('🎱 ORADOR — Sala '+state.room.id):'🎱 GLOBO (Apresentador)';
+  }else{
+    var nm=state.playerName?(' — '+state.playerName):'';
+    $('#roleBadge').textContent='🎟 CARTELA #'+String(state.userCardId||0).padStart(2,'0')+nm;
+  }
+  $('#controlsGlobo').style.display=isGlobo?'flex':'none';
+  $('#panelGlobo').style.display=isGlobo?'flex':'none';
+  $('#cardSelectorPanel').style.display=(isGlobo&&!inRoom)?'block':'none';
+  $('#roomPanel').style.display=inRoom?'block':'none';
+  $('#btnLeaveRoom').style.display=inRoom?'':'none';
+  if(!isGlobo){state.selectedCardIds=state.userCardId?[state.userCardId]:[]}
+  else if(inRoom){state.selectedCardIds=state.players.map(function(p){return p.card_id})}
+  else{try{var v=JSON.parse(localStorage.getItem('bingo.sel'));state.selectedCardIds=Array.isArray(v)?v:[]}catch{state.selectedCardIds=[]}}
+  setDrawEnabled();
+  renderTabs();renderCards();renderPlayers();updateNetUI();
+  if(inRoom){startPolling();if(!isGlobo)netSend({type:'sync-request'})}
+  else{stopPolling();netSend({type:'sync-request'})}
+}
+function setDrawEnabled(){
+  var dis=state.gameOver||state.spinning||state.role!=='globo';
+  var b1=$('#btnDraw'),b2=$('#btnAuto');
+  if(b1)b1.disabled=dis;if(b2)b2.disabled=state.gameOver||state.role!=='globo';
+}
+
+const ballsEl=()=>$('#balls'),currentEl=()=>$('#current'),historyEl=()=>$('#history'),
+      cardsEl=()=>$('#cards'),tabsEl=()=>$('#tabs'),drawnCountEl=()=>$('#drawnCount'),
+      remainingEl=()=>$('#remaining'),winnersEl=()=>$('#winners'),globeEl=()=>$('#globe');
+
+function drawNext(){
+  if(state.role!=='globo')return;
+  if(state.gameOver)return;
+  if(state.available.length===0)return;
+  state.globeFast=true;state.spinning=true;setDrawEnabled();
+  setTimeout(()=>{
+    var n=state.available.shift();
+    if(state.room){sbInsertDraw(n)}
+    applyDraw(n);netSend({type:'draw',n});
+    state.globeFast=false;state.spinning=false;setDrawEnabled();
+  },900);
+}
+function applyDraw(n){
+  var L=letterFor(n);state.drawn.push({n:n,letter:L});
+  dropBall(n,L);
+  renderCurrent(n,L);renderHistory();renderGlobeBalls();updateStats();
+  if(state.autoMark)autoMarkAll(n);else renderCards();
+  checkWinners();speak(L+', '+n);
+}
+function applyRemoteDraw(n){
+  if(state.drawn.some(function(d){return d.n===n}))return;
+  state.available=state.available.filter(function(x){return x!==n});
+  applyDraw(n);
+}
+function renderCurrent(n,L){currentEl().innerHTML='<div class="letter">'+L+'</div><div class="ball '+L+'">'+n+'</div><div class="letter">'+n+'</div>'}
+function renderHistory(){var el=historyEl();el.innerHTML='';state.drawn.slice().reverse().forEach(function(d){var e=document.createElement('div');e.className='mini '+d.letter;e.textContent=d.letter+d.n;el.appendChild(e)})}
+function updateStats(){drawnCountEl().textContent=state.drawn.length;remainingEl().textContent=75-state.drawn.length}
+function getMarksFor(id){
+  if(state.room&&state.role==='globo'){
+    var s=state.playerMarks[id];if(s)return s;
+  }
+  return state.marks[id]||(state.marks[id]=new Set(['FREE']));
+}
+function renderTabs(){var el=tabsEl();if(!el)return;el.innerHTML='';if(state.role!=='globo')return;
+  if(state.room)return; /* na sala o orador vê a lista de jogadores, não as 50 abas */
+  CARDS.forEach(function(c){var t=document.createElement('div');t.className='tab'+(state.selectedCardIds.includes(c.id)?' active':'');t.textContent='#'+String(c.id).padStart(2,'0');
+    t.onclick=function(){if(state.selectedCardIds.includes(c.id))state.selectedCardIds=state.selectedCardIds.filter(function(x){return x!==c.id});else state.selectedCardIds.push(c.id);
+      localStorage.setItem('bingo.sel',JSON.stringify(state.selectedCardIds));renderTabs();renderCards()};el.appendChild(t)})}
+function renderCards(){var el=cardsEl();if(!el)return;el.innerHTML='';
+  state.selectedCardIds.forEach(function(id){
+    var card=getCard(id);if(!card)return;
+    var marks=getMarksFor(id);
+    var pname=(state.room&&state.playerNames[id])?(' — '+state.playerNames[id]):'';
+    var c=document.createElement('div');c.className='card'+(state.winners.includes(id)?' win':'');
+    var clearBtn=(state.room&&state.role==='globo')?'':'<div class="actions"><button data-clear="'+id+'">Limpar</button></div>';
+    c.innerHTML='<div class="head"><div class="num">CARTELA #'+String(id).padStart(2,'0')+pname+'</div>'+clearBtn+'</div>'
+      +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
+      +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);var lastN=state.drawn.length?state.drawn[state.drawn.length-1].n:null;var hint=!m&&!f&&v===lastN;return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+' '+(hint?'hint':'')+'" data-card="'+id+'" data-val="'+v+'">'+(f?'':v)+'</div>'}).join('')+'</div>';
+    el.appendChild(c)});
+  el.querySelectorAll('.cell').forEach(function(c){c.onclick=function(){
+    if(state.room&&state.role==='globo')return; /* orador só observa as cartelas da sala */
+    var id=+c.dataset.card;var v=c.dataset.val;if(v==='FREE')return;
+    var set=state.marks[id]||(state.marks[id]=new Set(['FREE']));var num=+v;
+    if(set.has(num))set.delete(num);else set.add(num);
+    saveMarks();syncMyMarks();renderCards();checkWinners()}});
+  el.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=+b.dataset.clear;state.marks[id]=new Set(['FREE']);state.winners=state.winners.filter(function(w){return w!==id});saveMarks();syncMyMarks();renderCards()}});
+}
+function autoMarkAll(n){
+  state.selectedCardIds.forEach(function(id){var card=getCard(id);if(!card)return;
+    if(card.grid.flat().includes(n)){var set=state.marks[id]||(state.marks[id]=new Set(['FREE']));set.add(n)}});
+  saveMarks();syncMyMarks();renderCards();
+}
+function syncMyMarks(){
+  if(!state.room||state.role!=='usuario')return;
+  var id=state.userCardId;if(!id)return;
+  var marks=[... (state.marks[id]||new Set(['FREE']))].filter(function(v){return v!=='FREE'});
+  sbPatch('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+id),{marks:marks,updated_at:new Date().toISOString()})
+    .catch(function(){/* offline: fica só local, sincroniza na próxima marcação */});
+}
+
+function isWinner(card,marks){var g=card.grid;var has=function(v){return v==='FREE'||marks.has(v)};
+  if(state.winMode==='full')return g.flat().every(has);
+  for(var r=0;r<5;r++)if(g[r].every(has))return true;
+  for(var c=0;c<5;c++)if([0,1,2,3,4].every(function(r){return has(g[r][c])}))return true;
+  if([0,1,2,3,4].every(function(i){return has(g[i][i])}))return true;
+  if([0,1,2,3,4].every(function(i){return has(g[i][4-i])}))return true;return false}
+function checkWinners(){
+  if(state.room&&state.role==='globo')return; /* na sala, quem bate é o jogador; o orador vê pelo polling */
+  for(var i=0;i<state.selectedCardIds.length;i++){
+    var id=state.selectedCardIds[i];if(state.winners.includes(id))continue;
+    var card=getCard(id);var marks=state.marks[id]||new Set(['FREE']);
+    var drawn=new Set(state.drawn.map(function(d){return d.n}));
+    var valid=[...marks].every(function(v){return v==='FREE'||drawn.has(v)});
+    if(valid&&isWinner(card,marks)){
+      state.winners.push(id);
+      if(state.room){claimWinner(id)}
+      else{announceWin(id,null);netSend({type:'winner',cardId:id})}
+    }
+  }
+  if(winnersEl())winnersEl().textContent=state.winners.length?state.winners.map(function(x){return '#'+String(x).padStart(2,'0')}).join(', '):'—';
+  renderCards();
+}
+function claimWinner(id){
+  if(state.claimed||!state.room)return;
+  state.claimed=true;
+  var nome=state.playerName||('Cartela '+id);
+  var now=new Date().toISOString();
+  sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id)+'&winner_name=is.null',
+    {winner_name:nome,winner_card_id:id,status:'encerrado',winner_at:now,updated_at:now},'return=representation')
+    .then(function(rows){
+      if(rows&&rows.length){
+        sbPost('bingo_winners',{id:state.room.id+':'+id+':'+Date.now(),room_id:state.room.id,player_id:state.room.id+':'+id,nome:nome,card_id:id,win_mode:state.winMode,created_at:now,updated_at:now}).catch(function(){});
+        track('bateu');
+        handleGameOver({name:nome,cardId:id,me:true});
+      }else{
+        /* outro jogador bateu primeiro: busca o vencedor oficial */
+        sbGet('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id)+'&select=winner_name,winner_card_id')
+          .then(function(r){if(r&&r[0]&&r[0].winner_name)handleGameOver({name:r[0].winner_name,cardId:r[0].winner_card_id,me:false})})
+          .catch(function(){});
+      }
+    })
+    .catch(function(){state.claimed=false;});
+}
+function showWinnerFromRemote(cid){
+  if(!state.winners.includes(cid))state.winners.push(cid);
+  announceWin(cid,null);
+  if(winnersEl())winnersEl().textContent=state.winners.map(function(i){return '#'+String(i).padStart(2,'0')}).join(', ');
+}
+function announceWin(id,winnerName){
+  pauseAuto();
+  var card=getCard(id);
+  var nome=winnerName||('Cartela '+id);
+  speak('Parabéns, '+nome+', você é o vencedor!');
+  var marks=state.marks[id]||new Set(['FREE']);var ds=new Set(state.drawn.map(function(d){return d.n}));
+  card.grid.flat().forEach(function(v){if(v!=='FREE'&&ds.has(v))marks.add(v)});
+  var wb=$('#winBox');
+  wb.innerHTML='<h2>🎉 BINGO!</h2><p>'+(winnerName?('Parabéns, <b>'+nome+'</b>!'):('Cartela vencedora'))+' <b>#'+String(id).padStart(2,'0')+'</b></p>'
+    +'<div class="card win"><div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
+    +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'
+    +'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="primary" id="closeWin">Continuar</button></div>';
+  $('#winOverlay').classList.add('on');
+  $('#closeWin').onclick=function(){$('#winOverlay').classList.remove('on')};
+  var gw=$('#globeWinner');if(gw){gw.innerHTML='<div class="card win" style="max-width:260px;margin-top:12px">'
+    +'<div class="num" style="text-align:center;margin-bottom:6px">'+(winnerName?('🏆 '+nome):('VENCEDORA #'+String(id).padStart(2,'0')))+'</div>'
+    +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
+    +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'" style="font-size:12px">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'}
+  fireConfetti();
+}
+function handleGameOver(w){
+  if(state.gameOver&&state.winner&&state.winner.name===w.name)return;
+  state.gameOver=true;state.winner=w;
+  pauseAuto();setDrawEnabled();
+  if(!state.winners.includes(w.cardId))state.winners.push(w.cardId);
+  if(winnersEl())winnersEl().textContent=state.winners.map(function(i){return '#'+String(i).padStart(2,'0')}).join(', ');
+  var b=$('#gameOverBanner');
+  b.textContent=w.me?('🎉 Você bateu, '+w.name+'! Parabéns!'):('🏆 '+w.name+' bateu! Cartela #'+String(w.cardId).padStart(2,'0'));
+  b.classList.add('on');
+  announceWin(w.cardId,w.name);
+  renderCards();
+}
+function fireConfetti(){var c=document.getElementById('confetti');c.innerHTML='';var cl=['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5'];
+  for(var i=0;i<120;i++){var s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.background=cl[i%cl.length];s.style.animationDelay=(Math.random()*1.5)+'s';s.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(s)}
+  setTimeout(function(){c.innerHTML=''},4000)}
+
+function startAuto(){if(state.role!=='globo')return;if(state.gameOver)return;if(state.autoTimer)return;$('#btnAuto').textContent='⏸ Pausar';var tick=function(){drawNext();state.autoTimer=setTimeout(tick,state.speed)};tick()}
+function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);state.autoTimer=null;var b=$('#btnAuto');if(b)b.textContent='▶ Automático'}
+function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
+function doReset(broadcast){
+  if(broadcast===undefined)broadcast=true;
+  pauseAuto();state.drawn=[];state.available=shuffleAll();state.winners=[];
+  state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
+  var gb=$('#gameOverBanner');if(gb)gb.classList.remove('on');
+  state.selectedCardIds.forEach(function(id){state.marks[id]=new Set(['FREE'])});saveMarks();
+  if(currentEl())currentEl().innerHTML='<div class="letter">—</div>';if(historyEl())historyEl().innerHTML='';
+  var gw=$('#globeWinner');if(gw)gw.innerHTML='';updateStats();renderCards();renderGlobeBalls();setDrawEnabled();
+  if(broadcast)netSend({type:'reset'});
+  if(winnersEl())winnersEl().textContent='—';
+}
+
+/* ---------- Salas (Supabase) ---------- */
+function roomCodeGen(){return 'BINGO-'+(1000+Math.floor(Math.random()*9000))}
+function setNetUI(online,txt){
+  state.sbOnline=online;
+  var d=$('#netDot'),t=$('#netText');
+  if(d)d.className='dot'+(online?'':' off');
+  if(t)t.textContent=txt||(online?'sala ativa':'sem internet — modo local');
+}
+function updateNetUI(){setNetUI(state.sbOnline,state.room?('sala '+state.room.id+' ativa'):(state.sbOnline?'conectado':'sem internet — modo local'))}
+function sbInsertDraw(n){
+  if(!state.room)return;
+  var ordem=state.drawn.length+1;
+  var body={id:state.room.id+':'+n,room_id:state.room.id,n:n,letter:letterFor(n),ordem:ordem,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+  sbPost('bingo_draws',body).then(function(){
+    setNetUI(true);
+    if(state.drawn.length===1){
+      sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id),{status:'jogando',updated_at:new Date().toISOString()}).catch(function(){});
+    }
+  }).catch(function(){state.pendingDraws.push(body);setNetUI(false)});
+}
+function flushPendingDraws(){
+  if(!state.room||!state.pendingDraws.length)return;
+  var list=state.pendingDraws.splice(0);
+  list.forEach(function(b){
+    sbPost('bingo_draws',b).catch(function(){state.pendingDraws.push(b)});
+  });
+}
+function createRoom(attempt){
+  attempt=attempt||0;
+  var code=roomCodeGen();
+  var now=new Date().toISOString();
+  return sbPost('bingo_rooms',{id:code,status:'aguardando',win_mode:state.winMode,speed:state.speed,created_by:'orador',created_at:now,updated_at:now})
+    .then(function(){return code})
+    .catch(function(e){
+      if(attempt<4)return createRoom(attempt+1);
+      throw e;
+    });
+}
+function enterAsOrador(){
+  var btn=$('#chooseGlobo');if(btn){btn.disabled=true;btn.style.opacity=.6}
+  var savedRoom=state.roomId;
+  var go=function(code){
+    state.room={id:code,mode:'orador',playerName:'',playerCardId:null};
+    state.role='globo';
+    localStorage.setItem('bingo.role','globo');
+    localStorage.setItem('bingo.room',code);
+    state.roomId=code;
+    $('#roomCodeBig').textContent=code;
+    track('criou_sala');
+    hideRoleScreen();applyRole();
+    if(btn){btn.disabled=false;btn.style.opacity=1}
+  };
+  if(savedRoom){
+    sbGet('bingo_rooms?id=eq.'+encodeURIComponent(savedRoom)+'&select=id,status')
+      .then(function(rows){
+        if(rows&&rows.length){go(savedRoom)}
+        else{createRoom().then(go).catch(function(){alert('Sem internet para criar a sala. Jogue no modo local.');if(btn){btn.disabled=false;btn.style.opacity=1}})}
+      })
+      .catch(function(){ /* offline: entra no modo local com a sala guardada */
+        state.room={id:savedRoom,mode:'orador',playerName:'',playerCardId:null};
+        state.role='globo';localStorage.setItem('bingo.role','globo');
+        hideRoleScreen();applyRole();
+        if(btn){btn.disabled=false;btn.style.opacity=1}
+      });
+  }else{
+    createRoom().then(go).catch(function(){alert('Sem internet para criar a sala. Jogue no modo local.');if(btn){btn.disabled=false;btn.style.opacity=1}});
+  }
+}
+function assignCard(code,usedIds){
+  var used={};usedIds.forEach(function(x){used[x]=true});
+  var free=[];for(var i=1;i<=50;i++)if(!used[i])free.push(i);
+  var candidates=shuffle(free.slice(),Math.random);
+  if(!candidates.length){
+    var mx=0;usedIds.forEach(function(x){if(x>mx)mx=x});
+    for(var k=1;k<=20;k++)candidates.push(mx+k);
+  }
+  return candidates;
+}
+function joinRoom(code,nome){
+  code=(code||'').trim().toUpperCase();
+  nome=(nome||'').trim();
+  var errEl=$('#joinErr');
+  if(nome.length<2){errEl.textContent='Digite seu nome (ao menos 2 letras).';return}
+  if(!code){errEl.textContent='Digite o código da sala.';return}
+  var btn=$('#btnJoin');btn.disabled=true;btn.textContent='Entrando...';
+  errEl.textContent='';
+  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status,winner_name,win_mode,speed')
+    .then(function(rows){
+      if(!rows||!rows.length)throw new Error('sala-nao-encontrada');
+      var room=rows[0];
+      if(room.status==='encerrado')throw new Error('sala-encerrada:'+(room.winner_name||''));
+      state.winMode=room.win_mode||'full';state.speed=room.speed||3500;
+      var ms=$('#mode');if(ms)ms.value=state.winMode;
+      var sp=$('#speed');if(sp)sp.value=String(state.speed);
+      return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=card_id,nome,marks');
+    })
+    .then(function(players){
+      var used=(players||[]).map(function(p){return p.card_id});
+      var saved=+localStorage.getItem('bingo.card.'+code)||0;
+      var candidates=[];
+      if(saved&&used.indexOf(saved)===-1)candidates.push(saved);
+      candidates=candidates.concat(assignCard(code,used));
+      var tryNext=function(idx){
+        if(idx>=candidates.length)throw new Error('sem-cartela');
+        var cid=candidates[idx];
+        var now=new Date().toISOString();
+        return sbPost('bingo_players',{id:code+':'+cid,room_id:code,nome:nome,card_id:cid,marks:[],created_at:now,updated_at:now},'return=representation')
+          .then(function(){return cid})
+          .catch(function(){return tryNext(idx+1)});
+      };
+      return tryNext(0);
+    })
+    .then(function(cid){
+      state.room={id:code,mode:'jogador',playerName:nome,playerCardId:cid};
+      state.role='usuario';state.userCardId=cid;state.playerName=nome;state.roomId=code;
+      localStorage.setItem('bingo.role','usuario');
+      localStorage.setItem('bingo.userCard',cid);
+      localStorage.setItem('bingo.playerName',nome);
+      localStorage.setItem('bingo.room',code);
+      localStorage.setItem('bingo.card.'+code,cid);
+      $('#roomCodeBig').textContent=code;
+      track('entrou_sala');
+      hideRoleScreen();applyRole();
+      if(state.autoMark){state.drawn.forEach(function(d){autoMarkAll(d.n)})}
+      btn.disabled=false;btn.textContent='Sortear minha cartela e entrar';
+    })
+    .catch(function(e){
+      btn.disabled=false;btn.textContent='Sortear minha cartela e entrar';
+      var m=(e&&e.message)||'';
+      if(m.indexOf('sala-nao-encontrada')===0)errEl.textContent='Sala não encontrada. Confira o código com o orador.';
+      else if(m.indexOf('sala-encerrada')===0)errEl.textContent='Essa partida já acabou (vencedor: '+m.split(':')[1]+'). Peça ao orador para reiniciar.';
+      else if(m.indexOf('sem-cartela')===0)errEl.textContent='Não sobrou cartela livre nesta sala. Fale com o orador.';
+      else errEl.textContent='Sem internet ou erro ao entrar. Confira o código e tente de novo.';
+    });
+}
+function renderPlayers(){
+  var list=$('#playersList');if(!list)return;
+  var cnt=$('#playerCount');if(cnt)cnt.textContent=state.players.length;
+  if(!state.room){list.innerHTML='<div class="sub">Ninguém entrou ainda. Passe o código da sala.</div>';return}
+  if(!state.players.length){list.innerHTML='<div class="sub">Ninguém entrou ainda. Passe o código da sala.</div>';return}
+  list.innerHTML='';
+  state.players.slice().sort(function(a,b){return (b.marks?b.marks.length:0)-(a.marks?a.marks.length:0)}).forEach(function(p){
+    var card=getCard(p.card_id);
+    var total=card?cardNumbers(card).length:24;
+    var mk=(p.marks||[]).length;
+    var hot=mk>=total-3;
+    var row=document.createElement('div');
+    row.className='playerRow'+(hot?' hot':'');
+    row.innerHTML='<div><div class="pname">'+p.nome+'</div><div class="pcard">Cartela #'+String(p.card_id).padStart(2,'0')+'</div></div><div class="pprog">'+mk+'/'+total+' marcados</div>';
+    list.appendChild(row);
+  });
+}
+function startPolling(){
+  stopPolling();
+  if(!state.room)return;
+  var tick=function(){
+    if(!state.room)return;
+    pollOnce().catch(function(){setNetUI(false)});
+  };
+  state.pollTimer=setInterval(tick,2500);
+  tick();
+}
+function stopPolling(){if(state.pollTimer){clearInterval(state.pollTimer);state.pollTimer=null}}
+function pollOnce(){
+  if(!state.room)return Promise.resolve();
+  var code=state.room.id;
+  flushPendingDraws();
+  return sbGet('bingo_draws?room_id=eq.'+encodeURIComponent(code)+'&order=ordem.asc&select=n,letter,ordem')
+    .then(function(draws){
+      setNetUI(true);
+      (draws||[]).forEach(function(d){applyRemoteDraw(d.n)});
+      return sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=status,winner_name,winner_card_id');
+    })
+    .then(function(rows){
+      if(!rows||!rows.length)return;
+      var r=rows[0];
+      if(r.status==='encerrado'&&r.winner_name){
+        if(!state.gameOver){
+          handleGameOver({name:r.winner_name,cardId:r.winner_card_id,me:(state.room.mode==='jogador'&&r.winner_card_id===state.userCardId)});
+        }
+      }else if(r.status==='aguardando'&&(state.gameOver||state.drawn.length>0)){
+        doReset(false);
+      }
+      return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=nome,card_id,marks');
+    })
+    .then(function(players){
+      state.players=players||[];
+      state.playerMarks={};state.playerNames={};
+      state.players.forEach(function(p){
+        state.playerMarks[p.card_id]=new Set(['FREE'].concat(p.marks||[]));
+        state.playerNames[p.card_id]=p.nome;
+      });
+      if(state.role==='globo'&&state.room){
+        var ids=state.players.map(function(p){return p.card_id});
+        if(JSON.stringify(ids)!==JSON.stringify(state.selectedCardIds)){
+          state.selectedCardIds=ids;renderCards();
+        }else{renderCards()}
+      }
+      renderPlayers();
+    });
+}
+function resetRoom(){
+  if(!state.room||state.role!=='globo')return;
+  var code=state.room.id;var now=new Date().toISOString();
+  sbDelete('bingo_draws?room_id=eq.'+encodeURIComponent(code)).catch(function(){});
+  sbDelete('bingo_winners?room_id=eq.'+encodeURIComponent(code)).catch(function(){});
+  sbPatch('bingo_players?room_id=eq.'+encodeURIComponent(code),{marks:[],updated_at:now}).catch(function(){});
+  sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(code),{status:'aguardando',winner_name:null,winner_card_id:null,winner_at:null,updated_at:now}).catch(function(){});
+  doReset(true);
+}
+function leaveRoom(){
+  stopPolling();
+  if(state.room&&state.role==='usuario'){
+    sbDelete('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+state.userCardId)).catch(function(){});
+  }
+  state.room=null;state.players=[];state.playerMarks={};state.playerNames={};
+  localStorage.removeItem('bingo.room');
+  doReset(false);
+  showRoleScreen();
+}
+
+/* ---------- Tela inicial / eventos ---------- */
+function buildCardPicker(){var el=$('#cardPickerGrid');el.innerHTML='';
+  CARDS.forEach(function(c){var b=document.createElement('button');b.className='pickCard';b.textContent='#'+String(c.id).padStart(2,'0');
+    b.onclick=function(){state.userCardId=c.id;state.role='usuario';state.room=null;
+      localStorage.setItem('bingo.role','usuario');localStorage.setItem('bingo.userCard',c.id);
+      localStorage.removeItem('bingo.room');hideRoleScreen();applyRole()};el.appendChild(b)})}
+
+window.addEventListener('DOMContentLoaded',function(){
+  buildCardPicker();
+  fillVoiceSelect();
+  var params=new URLSearchParams(location.search);
+  var salaParam=params.get('sala')||'';
+  if(salaParam){var rc=$('#roomCode');if(rc)rc.value=salaParam.toUpperCase();$('#joinForm').classList.add('on')}
+  var savedName=state.playerName;if(savedName){var pn=$('#playerName');if(pn)pn.value=savedName}
+  if(state.roomId&&!salaParam){var rc2=$('#roomCode');if(rc2)rc2.value=state.roomId}
+
+  $('#chooseGlobo').onclick=function(){enterAsOrador()};
+  $('#chooseUser').onclick=function(){$('#joinForm').classList.add('on');$('#cardPicker').classList.remove('on')};
+  $('#btnJoinBack').onclick=function(){$('#joinForm').classList.remove('on')};
+  $('#btnJoin').onclick=function(){joinRoom($('#roomCode').value,$('#playerName').value)};
+  $('#roomCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
+  $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
+  $('#btnLocal').onclick=function(){$('#cardPicker').classList.add('on')};
+  $('#backRole').onclick=function(){$('#cardPicker').classList.remove('on')};
+  $('#switchRole').onclick=function(){stopPolling();pauseAuto();localStorage.removeItem('bingo.role');state.role=null;state.room=null;doReset(false);showRoleScreen()};
+  $('#btnLeaveRoom').onclick=function(){leaveRoom()};
+  $('#btnDraw').onclick=function(){if(!state.spinning)drawNext()};
+  $('#btnAuto').onclick=function(){toggleAuto()};
+  $('#btnReset').onclick=function(){if(state.room&&state.role==='globo'){resetRoom()}else{doReset(true)}};
+  $('#speed').onchange=function(e){state.speed=+e.target.value};
+  $('#mode').onchange=function(e){state.winMode=e.target.value;state.winners=[];checkWinners()};
+  $('#autoMark').onchange=function(e){state.autoMark=e.target.checked;if(state.autoMark){state.drawn.forEach(function(d){autoMarkAll(d.n)})}};
+  $('#btnVoice').onclick=function(){
+    state.voiceOn=!state.voiceOn;
+    localStorage.setItem('bingo.voiceOn',state.voiceOn?'1':'0');
+    $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
+    if(state.voiceOn)speak('MK Bingos');
+    else{try{speechSynthesis.cancel()}catch(e){}}
+  };
+  $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
+  $('#voiceSelect').onchange=function(e){
+    state.voiceName=e.target.value;localStorage.setItem('bingo.voiceName',state.voiceName);
+    speak('MK Bingos');
+  };
+  $('#btnCopyCode').onclick=function(){
+    var code=state.room?state.room.id:'';
+    var done=function(){var b=$('#btnCopyCode');b.textContent='✅ Copiado!';setTimeout(function(){b.textContent='📋 Copiar código'},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(function(){})}
+    else{var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+  };
+  $('#btnShareLink').onclick=function(){
+    var link=location.origin+location.pathname+'?sala='+(state.room?state.room.id:'');
+    var done=function(){var b=$('#btnShareLink');b.textContent='✅ Link copiado!';setTimeout(function(){b.textContent='🔗 Copiar link da sala'},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done).catch(function(){})}
+    else{var t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+  };
+  $('#random3').onclick=function(){var ids=CARDS.map(function(c){return c.id}).sort(function(){return Math.random()-.5}).slice(0,3);state.selectedCardIds=ids;localStorage.setItem('bingo.sel',JSON.stringify(ids));renderTabs();renderCards()};
+  $('#selectAll').onclick=function(){state.selectedCardIds=CARDS.map(function(c){return c.id});localStorage.setItem('bingo.sel',JSON.stringify(state.selectedCardIds));renderTabs();renderCards()};
+  $('#clearSel').onclick=function(){state.selectedCardIds=[];localStorage.setItem('bingo.sel','[]');renderTabs();renderCards()};
+  updateStats();
+  renderGlobeBalls();
+  requestAnimationFrame(globeTick);
+  setTimeout(renderGlobeBalls,50);
+  /* restaura sessão: volta direto para a sala/papel guardado */
+  if(state.role){
+    if(state.roomId){
+      sbGet('bingo_rooms?id=eq.'+encodeURIComponent(state.roomId)+'&select=id,status,winner_name,winner_card_id,win_mode,speed')
+        .then(function(rows){
+          if(rows&&rows.length){
+            var r=rows[0];
+            state.winMode=r.win_mode||'full';state.speed=r.speed||3500;
+            if(state.role==='globo'){
+              state.room={id:state.roomId,mode:'orador',playerName:'',playerCardId:null};
+            }else{
+              state.room={id:state.roomId,mode:'jogador',playerName:state.playerName,playerCardId:state.userCardId};
+            }
+            $('#roomCodeBig').textContent=state.roomId;
+            hideRoleScreen();applyRole();
+            if(r.status==='encerrado'&&r.winner_name){
+              handleGameOver({name:r.winner_name,cardId:r.winner_card_id,me:(state.role==='usuario'&&r.winner_card_id===state.userCardId)});
+            }
+          }else{localStorage.removeItem('bingo.room');state.roomId='';showRoleScreen()}
+        })
+        .catch(function(){ /* offline: entra no modo local com o papel guardado */
+          state.room=null;hideRoleScreen();applyRole();
+        });
+    }else{hideRoleScreen();applyRole()}
+  }else{showRoleScreen()}
+  var h=location.hostname;var isPreview=h.startsWith('id-preview--')||h.startsWith('preview--')||h.endsWith('.lovableproject.com')||h.endsWith('.lovableproject-dev.com')||h.endsWith('.beta.lovable.dev')||window.top!==window.self;
+  if('serviceWorker'in navigator){if(isPreview){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}else{navigator.serviceWorker.register('sw.js').catch(function(){})}}
+});
+</script>
+</body>
+</html>
