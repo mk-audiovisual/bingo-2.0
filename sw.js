@@ -1,5 +1,5 @@
 /* MK Bingos — service worker */
-var CACHE = "mk-bingos-v1";
+var CACHE = "mk-bingos-v2";
 var ASSETS = [
   "./",
   "./index.html",

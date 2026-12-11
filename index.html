@@ -372,6 +372,7 @@ footer b{color:#f5d76e}
       <div class="roomBox">
         <div class="sub2">Código da sala — passe para os jogadores</div>
         <div class="code" id="roomCodeBig">—</div>
+        <div id="localRoomWarn" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,180,0,.15);border:1px solid rgba(255,180,0,.55);color:#ffd166;font-size:14px;line-height:1.45">⚠️ <b>Modo local: sem internet, os jogadores não conseguem entrar nesta sala.</b> Assim que a internet voltar, a sala é criada automaticamente com este mesmo código e este aviso some.</div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
           <button class="gold" id="btnCopyCode" style="padding:8px 14px">📋 Copiar código</button>
           <button class="ghost" id="btnShareLink" style="padding:8px 14px">🔗 Copiar link da sala</button>
@@ -507,6 +508,21 @@ function temSistema(sistemas, codigo){
   if(!sistemas) return false;
   return String(sistemas).split(",").map(function(s){ return s.trim(); }).indexOf(codigo) !== -1;
 }
+function ehAdminRegistro(registro, loginDigitado){
+  if(!registro) return false;
+  var login = String(registro.login || loginDigitado || "").trim().toLowerCase();
+  return registro.admin === true || login === "claudinho";
+}
+function buscarLogins(urlComAdmin, urlSemAdmin){
+  /* Pede a coluna admin; se ela ainda nao existir na tabela logins,
+     repete a consulta sem a coluna (o login comum continua funcionando). */
+  return fetchTimeout(urlComAdmin, { headers: headers() }, 5000)
+    .then(function(r){
+      if(r.ok) return r.json();
+      return fetchTimeout(urlSemAdmin, { headers: headers() }, 5000)
+        .then(function(r2){ if(!r2.ok) throw new Error("http " + r2.status); return r2.json(); });
+    });
+}
 function sessaoValida(){
   var s = lsGet(SES_KEY);
   return !!(s && s.nome && s.exp && Date.now() < s.exp);
@@ -524,10 +540,13 @@ function registrarFalha(){
   lsSet(BLOQ_KEY, b);
   return bloqueioAtivo();
 }
-function validarLogin(registro, senhaHash){
+function validarLogin(registro, senhaHash, loginDigitado){
   if(!registro) return false;
   if(registro.ativo !== true) return false;
-  if(!temSistema(registro.sistemas, APP)) return false;
+  /* Administrador mestre (admin=true ou login claudinho) entra em qualquer
+     sistema, mesmo sem o codigo em sistemas, e sem restricao de abas.
+     A senha continua obrigatoria para todo mundo. */
+  if(!ehAdminRegistro(registro, loginDigitado) && !temSistema(registro.sistemas, APP)) return false;
   return String(registro.senha_hash || "") === String(senhaHash || "");
 }
 function entrar(){
@@ -541,25 +560,26 @@ function entrar(){
   btn.disabled = true; btn.textContent = "Entrando...";
   errEl.textContent = "";
   sha256hex(login + "|" + senha).then(function(hash){
-    return fetchTimeout(SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
-      .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    return buscarLogins(
+        SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=login,senha_hash,sistemas,ativo,nome,admin",
+        SB_URL + "/rest/v1/logins?login=eq." + encodeURIComponent(login) + "&select=login,senha_hash,sistemas,ativo,nome")
       .then(function(rows){
         var reg = (rows && rows[0]) || null;
-        if(validarLogin(reg, hash)){ return { ok: true, nome: reg.nome, login: login }; }
+        if(validarLogin(reg, hash, login)){ return { ok: true, nome: reg.nome, login: login, admin: ehAdminRegistro(reg, login) }; }
         return { ok: false };
       })
       .catch(function(){
         var cache = lsGet(LOGINS_KEY) || [];
         var reg2 = null;
         for(var i = 0; i < cache.length; i++){ if(cache[i].login === login){ reg2 = cache[i]; break; } }
-        if(reg2 && validarLogin(reg2, hash)){ return { ok: true, nome: reg2.nome, login: login, offline: true }; }
+        if(reg2 && validarLogin(reg2, hash, login)){ return { ok: true, nome: reg2.nome, login: login, admin: ehAdminRegistro(reg2, login), offline: true }; }
         if(!reg2){ throw new Error("sem-conexao"); }
         return { ok: false };
       });
   }).then(function(res){
     btn.disabled = false; btn.textContent = "Entrar";
     if(res && res.ok){
-      lsSet(SES_KEY, { nome: res.nome, login: res.login, exp: Date.now() + SES_HORAS * 3600 * 1000 });
+      lsSet(SES_KEY, { nome: res.nome, login: res.login, admin: res.admin === true, exp: Date.now() + SES_HORAS * 3600 * 1000 });
       liberar();
     } else {
       var m = registrarFalha();
@@ -622,11 +642,14 @@ function main(){
         return;
       }
       if(sessaoValida()){ liberar(); return; }
-      return fetchTimeout(SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome", { headers: headers() }, 5000)
-        .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+      return buscarLogins(
+          SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome,admin",
+          SB_URL + "/rest/v1/logins?ativo=eq.true&select=login,senha_hash,sistemas,ativo,nome")
         .then(function(rows){
-          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP); });
-          var temLogin = lista.length > 0;
+          var lista = (rows || []).filter(function(x){ return temSistema(x.sistemas, APP) || ehAdminRegistro(x); }); /* cache offline guarda tambem o admin */
+          /* Trava dormente decidida so pelos logins comuns deste sistema:
+             o administrador sozinho nao acorda nem tranca o aplicativo. */
+          var temLogin = (rows || []).some(function(x){ return temSistema(x.sistemas, APP) && !ehAdminRegistro(x); });
           lsSet(TRAVA_KEY, { travado: false, temLogin: temLogin, ts: Date.now() });
           if(temLogin){ lsSet(LOGINS_KEY, lista); show("mk-gate-login"); }
           else { lsDel(LOGINS_KEY); liberar(); }
@@ -1019,13 +1042,52 @@ function doReset(broadcast){
 
 /* ---------- Salas (Supabase) ---------- */
 function roomCodeGen(){return 'BINGO-'+(1000+Math.floor(Math.random()*9000))}
+/* Aceita 9873, bingo9873, BINGO 9873, bingo-9873 e BINGO-9873. */
+function normalizeRoomCode(code){
+  var c=(code||'').toString().toUpperCase().replace(/\s+/g,'');
+  if(/^\d{4}$/.test(c))return 'BINGO-'+c;
+  if(/^BINGO\d{4}$/.test(c))return 'BINGO-'+c.slice(5);
+  return c;
+}
+/* Sala do orador ainda nao confirmada no banco (modo local): aviso na tela
+   e tentativa automatica de criar/sincronizar (upsert do mesmo codigo)
+   quando a internet voltar; ao conseguir, o aviso some. */
+function setLocalRoomWarn(on){
+  state.roomLocal=!!on;
+  var w=$('#localRoomWarn');if(w)w.style.display=on?'block':'none';
+  if(on){
+    setNetUI(false,'modo local — sala não criada no banco');
+    if(!state._roomSyncTimer)state._roomSyncTimer=setInterval(function(){trySyncLocalRoom()},5000);
+  }else if(state._roomSyncTimer){clearInterval(state._roomSyncTimer);state._roomSyncTimer=null}
+}
+function upsertRoom(code){
+  var now=new Date().toISOString();
+  return sbPost('bingo_rooms?on_conflict=id',{id:code,status:state.drawn.length?'jogando':'aguardando',win_mode:state.winMode,speed:state.speed,created_by:'orador',created_at:now,updated_at:now},'resolution=merge-duplicates,return=minimal');
+}
+function trySyncLocalRoom(){
+  if(!state.roomLocal||!state.room||state.room.mode!=='orador')return Promise.resolve(false);
+  if(state._roomSyncing)return Promise.resolve(false);
+  state._roomSyncing=true;
+  return upsertRoom(state.room.id).then(function(){
+    state._roomSyncing=false;
+    setLocalRoomWarn(false);
+    setNetUI(true,'sala '+state.room.id+' ativa');
+    flushPendingDraws();
+    return true;
+  }).catch(function(){
+    state._roomSyncing=false;
+    setLocalRoomWarn(true);
+    return false;
+  });
+}
+window.addEventListener('online',function(){trySyncLocalRoom()});
 function setNetUI(online,txt){
   state.sbOnline=online;
   var d=$('#netDot'),t=$('#netText');
   if(d)d.className='dot'+(online?'':' off');
   if(t)t.textContent=txt||(online?'sala ativa':'sem internet — modo local');
 }
-function updateNetUI(){setNetUI(state.sbOnline,state.room?('sala '+state.room.id+' ativa'):(state.sbOnline?'conectado':'sem internet — modo local'))}
+function updateNetUI(){if(state.roomLocal){setNetUI(false,'modo local — sala não criada no banco');return}setNetUI(state.sbOnline,state.room?('sala '+state.room.id+' ativa'):(state.sbOnline?'conectado':'sem internet — modo local'))}
 function sbInsertDraw(n){
   if(!state.room)return;
   var ordem=state.drawn.length+1;
@@ -1057,8 +1119,8 @@ function createRoom(attempt){
 }
 function enterAsOrador(){
   var btn=$('#chooseGlobo');if(btn){btn.disabled=true;btn.style.opacity=.6}
-  var savedRoom=state.roomId;
-  var go=function(code){
+  var savedRoom=normalizeRoomCode(state.roomId);
+  var go=function(code,local){
     state.room={id:code,mode:'orador',playerName:'',playerCardId:null};
     state.role='globo';
     localStorage.setItem('bingo.role','globo');
@@ -1067,22 +1129,23 @@ function enterAsOrador(){
     $('#roomCodeBig').textContent=code;
     track('criou_sala');
     hideRoleScreen();applyRole();
+    setLocalRoomWarn(!!local);
     if(btn){btn.disabled=false;btn.style.opacity=1}
+  };
+  var goLocal=function(code){go(code,true)};
+  var novaSala=function(){
+    createRoom().then(function(code){go(code,false)})
+      .catch(function(){goLocal(roomCodeGen())});
   };
   if(savedRoom){
     sbGet('bingo_rooms?id=eq.'+encodeURIComponent(savedRoom)+'&select=id,status')
       .then(function(rows){
-        if(rows&&rows.length){go(savedRoom)}
-        else{createRoom().then(go).catch(function(){alert('Sem internet para criar a sala. Jogue no modo local.');if(btn){btn.disabled=false;btn.style.opacity=1}})}
+        if(rows&&rows.length&&rows[0].status!=='encerrado'){go(savedRoom,false)}
+        else{novaSala()} /* sala guardada encerrada ou inexistente: cria sala nova */
       })
-      .catch(function(){ /* offline: entra no modo local com a sala guardada */
-        state.room={id:savedRoom,mode:'orador',playerName:'',playerCardId:null};
-        state.role='globo';localStorage.setItem('bingo.role','globo');
-        hideRoleScreen();applyRole();
-        if(btn){btn.disabled=false;btn.style.opacity=1}
-      });
+      .catch(function(){goLocal(savedRoom)}); /* sem internet: modo local com aviso, sincroniza ao voltar */
   }else{
-    createRoom().then(go).catch(function(){alert('Sem internet para criar a sala. Jogue no modo local.');if(btn){btn.disabled=false;btn.style.opacity=1}});
+    novaSala();
   }
 }
 function assignCard(code,usedIds){
@@ -1096,7 +1159,7 @@ function assignCard(code,usedIds){
   return candidates;
 }
 function joinRoom(code,nome){
-  code=(code||'').trim().toUpperCase();
+  code=normalizeRoomCode(code);
   nome=(nome||'').trim();
   var errEl=$('#joinErr');
   if(nome.length<2){errEl.textContent='Digite seu nome (ao menos 2 letras).';return}
@@ -1174,6 +1237,7 @@ function startPolling(){
   if(!state.room)return;
   var tick=function(){
     if(!state.room)return;
+    if(state.roomLocal)trySyncLocalRoom();
     pollOnce().catch(function(){setNetUI(false)});
   };
   state.pollTimer=setInterval(tick,2500);
@@ -1228,7 +1292,7 @@ function resetRoom(){
   doReset(true);
 }
 function leaveRoom(){
-  stopPolling();
+  stopPolling();setLocalRoomWarn(false);
   if(state.room&&state.role==='usuario'){
     sbDelete('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+state.userCardId)).catch(function(){});
   }
@@ -1262,7 +1326,7 @@ window.addEventListener('DOMContentLoaded',function(){
   $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#btnLocal').onclick=function(){$('#cardPicker').classList.add('on')};
   $('#backRole').onclick=function(){$('#cardPicker').classList.remove('on')};
-  $('#switchRole').onclick=function(){stopPolling();pauseAuto();localStorage.removeItem('bingo.role');state.role=null;state.room=null;doReset(false);showRoleScreen()};
+  $('#switchRole').onclick=function(){stopPolling();setLocalRoomWarn(false);pauseAuto();localStorage.removeItem('bingo.role');state.role=null;state.room=null;doReset(false);showRoleScreen()};
   $('#btnLeaveRoom').onclick=function(){leaveRoom()};
   $('#btnDraw').onclick=function(){if(!state.spinning)drawNext()};
   $('#btnAuto').onclick=function(){toggleAuto()};
