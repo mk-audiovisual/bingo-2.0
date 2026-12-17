@@ -271,6 +271,16 @@ footer b{color:#f5d76e}
 .fullFoot{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
 #mk-dev-credit{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 #mk-dev-credit b{color:#f5d76e}
+.mk-entry-footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 10px 2px}.mk-entry-footer b{color:#f5d76e}
+#mkTutorialBtn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:2147483000;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.75);color:#f5d76e;border-radius:999px;padding:7px 12px;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#mkTutorialBtn:hover{background:rgba(212,175,55,.28)}
+#mkTutorialModal{position:fixed;inset:0;z-index:2147483001;display:none;place-items:center;background:rgba(3,6,18,.88);padding:16px;backdrop-filter:blur(8px)}
+#mkTutorialModal.on{display:grid}
+.mk-tutorial-box{width:min(94vw,430px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#151e46,#0b1129);border:1px solid rgba(212,175,55,.55);border-radius:22px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);color:#eef2ff;font-family:Inter,system-ui,sans-serif}
+.mk-tutorial-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.mk-tutorial-head h2{font-size:18px;margin:0;color:#f5d76e}
+#mkTutorialClose{background:linear-gradient(135deg,#d4af37,#f5d76e);color:#111;border:none;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}
+#mkTutorialVideo{width:100%;aspect-ratio:9/16;max-height:68vh;background:#000;border-radius:16px;display:block}
+.mk-tutorial-steps{margin:12px 0 2px 20px;color:#c7cfef;font-size:13px;line-height:1.55}.mk-tutorial-steps li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -294,7 +304,7 @@ footer b{color:#f5d76e}
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v6</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v7</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -305,7 +315,7 @@ footer b{color:#f5d76e}
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v6 — Entrar no sistema</h1>
+    <h1>MK Bingos v7 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -332,7 +342,7 @@ footer b{color:#f5d76e}
       <img class="mklogo" src="icon-192.png" alt="MK Bingos" style="width:56px;height:56px;border-radius:14px">
       <h1 style="font-size:26px">MK Bingos</h1>
     </div>
-    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v6 · TELA INICIAL LIMPA</span></div>
+    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v7</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -343,7 +353,7 @@ footer b{color:#f5d76e}
     </div>
 
     <div class="joinForm" id="joinForm">
-      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v6</span></h3>
+      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v7</span></h3>
       <p id="returnInfo" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.5);color:#a8f0d8;font-size:14px;line-height:1.45"></p>
       <label for="playerName">1) Seu nome</label>
       <input type="text" id="playerName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
@@ -369,7 +379,6 @@ footer b{color:#f5d76e}
 
     <div id="entryExtras" style="text-align:center;margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
       <button class="ghost" id="btnToggleGroups" type="button" style="font-size:13px">👥 Grupos neste aparelho</button>
-      <button class="ghost" id="btnLocal" type="button" style="font-size:13px">Jogar neste aparelho</button>
     </div>
     <div id="entryGroups" style="display:none;margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px">
       <strong>👥 Grupos gerados neste aparelho</strong>
@@ -377,6 +386,7 @@ footer b{color:#f5d76e}
       <button class="gold" id="btnNewGroupEntry" type="button" style="margin-top:12px;width:100%">➕ Gerar um grupo novo (orador)</button>
     </div>
 
+    <footer class="mk-entry-footer">Desenvolvido por <b>Claudinho Maceió</b></footer>
   </div>
 
   <div class="cardPicker" id="cardPicker">
@@ -394,7 +404,7 @@ footer b{color:#f5d76e}
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v6</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v7</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -1825,7 +1835,6 @@ window.addEventListener('DOMContentLoaded',function(){
   $('#btnJoin').onclick=function(){joinRoom($('#roomCode').value,$('#playerName').value)};
   $('#roomCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
-  $('#btnLocal').onclick=function(){$('#cardPicker').classList.add('on')};
   $('#backRole').onclick=function(){$('#cardPicker').classList.remove('on')};
   $('#btnSwapCard').onclick=function(){gerarOutraCartelaNoGrupo()};
   $('#btnFullCard').onclick=function(){openFullCard()};
@@ -1916,6 +1925,32 @@ window.addEventListener('DOMContentLoaded',function(){
     }
   }
 });
+</script>
+
+<!-- Tutorial em vídeo v7: botão discreto no topo, narração formal -->
+<button id="mkTutorialBtn" type="button" aria-haspopup="dialog">▶ Aprenda comigo</button>
+<div id="mkTutorialModal" role="dialog" aria-modal="true" aria-labelledby="mkTutorialTitulo">
+  <div class="mk-tutorial-box">
+    <div class="mk-tutorial-head"><h2 id="mkTutorialTitulo">Aprenda comigo — Tutorial em vídeo</h2><button id="mkTutorialClose" type="button">Fechar</button></div>
+    <video id="mkTutorialVideo" controls playsinline preload="metadata" src="tutorial-bingo.mp4"></video>
+    <ol class="mk-tutorial-steps">
+      <li>Escolha entrar como orador ou com a cartela.</li>
+      <li>Selecione a cartela automaticamente ou escolha o número.</li>
+      <li>Informe o código do grupo e entre já com a cartela selecionada.</li>
+      <li>Use “Cartela tela toda” para marcar os números com conforto.</li>
+      <li>Ao sair, volte com a mesma cartela ou gere outra, se desejar.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("mkTutorialBtn"),modal=document.getElementById("mkTutorialModal"),video=document.getElementById("mkTutorialVideo"),close=document.getElementById("mkTutorialClose");
+  function abrir(){modal.classList.add("on");try{var p=video.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  function fechar(){modal.classList.remove("on");try{video.pause();}catch(e){}}
+  btn.addEventListener("click",abrir);close.addEventListener("click",fechar);
+  modal.addEventListener("click",function(e){if(e.target===modal)fechar();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
+})();
 </script>
 </body>
 </html>
