@@ -1,7 +1,7 @@
-/* MK Bingos — service worker v7
+/* MK Bingos — service worker v8
    Rede primeiro para a pagina (atualizacao aparece na hora);
    cache so como reserva offline. */
-var CACHE = "mk-bingos-v7";
+var CACHE = "mk-bingos-v8";
 var ASSETS = [
   "./",
   "./index.html",
