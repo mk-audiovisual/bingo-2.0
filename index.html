@@ -162,10 +162,7 @@ body.role-user .cards .cell{
 body.role-user .cards .cell.free{
   background:#fffbe8;color:#7a1e1e;font-size:clamp(14px,3.5vw,18px);
 }
-body.role-user .cards .cell.free::before{
-  content:"FREE";font-family:'Bungee',sans-serif;font-size:clamp(12px,3vw,16px);letter-spacing:1px;
-  position:absolute;
-}
+body.role-user .cards .cell.free{font-family:'Bungee',sans-serif;letter-spacing:1px}
 body.role-user .cards .cell.free{position:relative;display:grid;place-items:center}
 body.role-user .cards .cell.marked{background:#fffbe8;color:#1a0e00;position:relative;border-color:#7a1e1e}
 body.role-user .cards .cell.marked::after{
@@ -247,6 +244,31 @@ footer b{color:#f5d76e}
 .groupRow .gcode{font-weight:900;letter-spacing:1px;color:var(--accent)}
 .groupRow .gbtns{display:flex;gap:6px;flex-wrap:wrap}
 .groupRow .gbtns button{padding:6px 10px;font-size:12px}
+.cell.free{font-size:15px}
+/* ===== v5: CARTELA TELA TODA ===== */
+.fullOverlay{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:radial-gradient(900px 600px at 50% -10%,#241452,transparent),#070b1a;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.fullOverlay.on{display:flex}
+.fullOverlay:fullscreen{padding:10px}
+.fullHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.fullHead .fullTitle{font-weight:900;font-size:18px;color:#ffd166}
+.fullHead .fullLast{font-weight:900;font-size:16px;background:linear-gradient(135deg,#ef476f,#ffd166);color:#0b1020;border-radius:999px;padding:8px 14px;white-space:nowrap}
+#btnCloseFull{background:linear-gradient(135deg,#ef476f,#ffd166);color:#0b1020;border:none;font-size:16px;padding:12px 16px}
+.fullBody{flex:1;min-height:0;display:flex}
+.fullBody .card{flex:1;display:flex;flex-direction:column;max-width:none;margin:0;padding:14px;
+  background:repeating-linear-gradient(0deg,transparent 0 28px,rgba(0,0,0,.03) 28px 29px),linear-gradient(180deg,#fffbe8,#f5ebc6);
+  color:#1a0e00;border:3px solid #7a1e1e;border-radius:14px;box-shadow:0 25px 60px -10px rgba(0,0,0,.55),inset 0 0 0 6px #fff,inset 0 0 0 7px #7a1e1e}
+.fullBody .card .head{border-bottom:2px solid #7a1e1e;padding-bottom:8px;margin-bottom:10px}
+.fullBody .card .num{font-family:'Special Elite',serif;color:#7a1e1e;font-size:18px;letter-spacing:2px}
+.fullBody .bingo-header{gap:0;margin-bottom:0;background:#7a1e1e;border-radius:10px 10px 0 0;overflow:hidden;border:2px solid #7a1e1e}
+.fullBody .bingo-header span{font-family:'Bungee',sans-serif;font-size:clamp(30px,9vw,52px);padding:8px 0;border-radius:0;color:#fffbe8;background:transparent;border-right:2px solid #fffbe8;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.fullBody .bingo-header span:last-child{border-right:none}
+.fullBody .grid{flex:1;min-height:0;gap:0;border:2px solid #7a1e1e;border-top:none;border-radius:0 0 10px 10px;overflow:hidden;background:#7a1e1e;grid-template-rows:repeat(5,1fr)}
+.fullBody .cell{aspect-ratio:auto;background:#fffbe8;border-radius:0;border:1px solid #7a1e1e;font-family:'Special Elite','Courier New',monospace;font-weight:700;color:#1a0e00;font-size:clamp(28px,9vw,54px)}
+.fullBody .cell.free{background:#fffbe8;color:#7a1e1e;font-family:'Bungee',sans-serif;font-size:clamp(16px,5vw,26px)}
+.fullBody .cell.marked{background:#fffbe8;color:#fffbe8;position:relative;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.fullBody .cell.marked::after{content:"";position:absolute;left:50%;top:50%;width:78%;height:78%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(220,20,60,.85) 55%,rgba(120,0,20,.95));border:none;box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 -4px 8px rgba(0,0,0,.3);mix-blend-mode:multiply;opacity:.92}
+.fullBody .cell.hint{outline:4px solid #ffd166;outline-offset:-4px}
+.fullFoot{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
 #mk-dev-credit{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 #mk-dev-credit b{color:#f5d76e}
 </style>
@@ -272,7 +294,7 @@ footer b{color:#f5d76e}
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v4</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v5</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -283,7 +305,7 @@ footer b{color:#f5d76e}
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v4 — Entrar no sistema</h1>
+    <h1>MK Bingos v5 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -310,8 +332,8 @@ footer b{color:#f5d76e}
       <img class="mklogo" src="icon-192.png" alt="MK Bingos" style="width:56px;height:56px;border-radius:14px">
       <h1 style="font-size:26px">MK Bingos</h1>
     </div>
-    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v4 · ATUALIZAÇÃO NOVA</span></div>
-    <p class="sub" style="text-align:center;margin-bottom:22px">Agora você <b>escolhe ou gera sua cartela antes</b>, coloca o código do grupo e já entra com ela. O orador consegue gerar <b>vários grupos</b>.</p>
+    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v5 · CARTELA TELA TODA</span></div>
+    <p class="sub" style="text-align:center;margin-bottom:22px">Agora você <b>escolhe ou gera sua cartela antes</b>, coloca o código do grupo e já entra com ela. Dentro do jogo, toque em <b>⛶ Cartela tela toda</b> para a cartela ocupar a tela inteira do celular.</p>
     <div class="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -324,7 +346,7 @@ footer b{color:#f5d76e}
     </div>
 
     <div class="joinForm" id="joinForm">
-      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v4</span></h3>
+      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v5</span></h3>
       <p id="returnInfo" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.5);color:#a8f0d8;font-size:14px;line-height:1.45"></p>
       <label for="playerName">1) Seu nome</label>
       <input type="text" id="playerName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
@@ -376,7 +398,7 @@ footer b{color:#f5d76e}
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v4</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v5</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -385,6 +407,7 @@ footer b{color:#f5d76e}
         <button id="btnAuto">▶ Automático</button>
         <button id="btnReset" class="ghost">↻ Reiniciar</button>
       </div>
+      <button id="btnFullCard" class="gold" title="Deixa a cartela ocupando a tela toda">⛶ Cartela tela toda</button>
       <button id="btnVoice" class="ghost" title="Liga/desliga o locutor">🔊 Locutor: on</button>
       <button id="btnSwapCard" class="ghost" title="Gera outra cartela para você, no mesmo grupo">🎟 Gerar outra cartela</button>
       <button id="btnSwapRoom" class="ghost" title="Orador: gera um grupo novo. Jogador: troca de grupo mantendo a cartela">➕ Gerar novo grupo</button>
@@ -471,10 +494,42 @@ footer b{color:#f5d76e}
   <footer style="padding-top:0"><span id="syncStatus">MK Bingos — globo 3D e cartelas compartilhadas</span></footer>
 </div>
 
+<div class="fullOverlay" id="fullOverlay" role="dialog" aria-label="Cartela em tela toda">
+  <div class="fullHead">
+    <div class="fullTitle" id="fullTitle">🎟 Cartela</div>
+    <div class="fullLast" id="fullLast">—</div>
+    <button id="btnCloseFull" type="button">✕ Sair</button>
+  </div>
+  <div class="fullBody" id="fullBody"></div>
+  <div class="fullFoot">Toque nos números para marcar. A bola sorteada aparece no topo.</div>
+</div>
+
 <div class="winOverlay" id="winOverlay"><div class="winBox" id="winBox"></div></div>
 <div class="confetti" id="confetti"></div>
 
 <!-- Desenvolvido por Claudinho Maceió -->
+<script>
+/* Reporter de erros — Central de Uso MK (tabela erros_mk) */
+(function(){
+  var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  var enviados={};
+  function reportar(mensagem,detalhe){
+    try{
+      mensagem=String(mensagem||"erro").slice(0,500);
+      if(enviados[mensagem])return; enviados[mensagem]=1;
+      var login=null;
+      try{var s=JSON.parse(localStorage.getItem("mk-sessao-bingo-2.0")||"null");if(s&&s.nome)login=s.nome;}catch(e){}
+      fetch(SB_URL+"/rest/v1/erros_mk",{method:"POST",
+        headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({sistema:"bingo-2.0",login:login,mensagem:mensagem,detalhe:String(detalhe||mensagem).slice(0,1000),pagina:location.href})}).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener("error",function(ev){reportar(ev.message||"erro",ev.error&&ev.error.stack);});
+  window.addEventListener("unhandledrejection",function(ev){
+    var r=ev.reason; reportar((r&&r.message)||r||"promise rejeitada",r&&r.stack);});
+})();
+</script>
 <script>
 (function(){var NAME="Claudinho Maceió";
   function fix(){var f=document.getElementById("mk-dev-credit");
@@ -722,7 +777,7 @@ function cardNumbers(card){return card.grid.flat().filter(v=>v!=='FREE')}
 function shuffleAll(){const a=[];for(let n=1;n<=75;n++)a.push(n);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function letterFor(n){for(const L of LETTERS){const[lo,hi]=RANGES[L];if(n>=lo&&n<=hi)return L}}
 function loadMarks(){try{const v=JSON.parse(localStorage.getItem('bingo.marks'))||{};const o={};for(const k in v)o[k]=new Set(v[k]);return o}catch{return{}}}
-function saveMarks(){const o={};for(const k in state.marks)o[k]=[...state.marks[k]];localStorage.setItem('bingo.marks',JSON.stringify(o))}
+function saveMarks(){try{const o={};for(const k in state.marks)o[k]=[...state.marks[k]];localStorage.setItem('bingo.marks',JSON.stringify(o))}catch(e){}}
 
 /* ---------- Supabase (mesmo projeto da Central) ---------- */
 var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
@@ -763,7 +818,7 @@ const state={
   players:[],playerMarks:{},playerNames:{},claimed:false,
   globeAngle:0,globePts:[],globeEls:[],globeFast:false,
   voiceOn:localStorage.getItem('bingo.voiceOn')!=='0',
-  voiceName:localStorage.getItem('bingo.voiceName')||''
+  voiceName:localStorage.getItem('bingo.voiceName')||'',fullCardId:null,announced:{},polling:false
 };
 
 const bc=('BroadcastChannel'in window)?new BroadcastChannel('bingo-room'):null;
@@ -807,7 +862,7 @@ function fillVoiceSelect(){
   sel.innerHTML=vs.map(function(v){
     var sc=scoreVoice(v);
     var tag=sc>=14?' ★ mais natural':'';
-    return '<option value="'+v.name.replace(/"/g,'')+'"'+(v.name===cur?' selected':'')+'>'+v.name+' ('+v.lang+')'+tag+'</option>';
+    return '<option value="'+escHtml(v.name)+'"'+(v.name===cur?' selected':'')+'>'+escHtml(v.name)+' ('+escHtml(v.lang)+')'+tag+'</option>';
   }).join('');
   if(!cur){var b=bestPtVoice();if(b){state.voiceName=b.name;localStorage.setItem('bingo.voiceName',b.name);sel.value=b.name}}
 }
@@ -878,7 +933,7 @@ window.addEventListener('resize',function(){/* o raio é lido a cada quadro */})
 function showRoleScreen(){$('#roleScreen').classList.add('on');$('#app').style.display='none'}
 function hideRoleScreen(){$('#roleScreen').classList.remove('on');$('#app').style.display='grid'}
 
-/* ---------- v4: escolha da cartela + vários grupos ---------- */
+/* ---------- v4/v5: escolha da cartela + vários grupos ---------- */
 function fmtCard(id){return '#'+String(id||0).padStart(2,'0')}
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function loadGroups(){try{var v=JSON.parse(localStorage.getItem('bingo.groups'));return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -1032,22 +1087,25 @@ function drawNext(){
   state.globeFast=true;state.spinning=true;setDrawEnabled();
   setTimeout(()=>{
     var n=state.available.shift();
+    if(n===undefined){state.globeFast=false;state.spinning=false;setDrawEnabled();return}
     if(state.room){sbInsertDraw(n)}
     applyDraw(n);netSend({type:'draw',n});
     state.globeFast=false;state.spinning=false;setDrawEnabled();
   },900);
 }
-function applyDraw(n){
+function applyDraw(n,silencioso){
+  if(state.drawn.some(function(d){return d.n===n}))return;
   var L=letterFor(n);state.drawn.push({n:n,letter:L});
-  dropBall(n,L);
+  if(!silencioso)dropBall(n,L);
   renderCurrent(n,L);renderHistory();renderGlobeBalls();updateStats();
   if(state.autoMark)autoMarkAll(n);else renderCards();
-  checkWinners();speak(L+', '+n);
+  checkWinners();
+  if(!silencioso)speak(L+', '+n);
 }
-function applyRemoteDraw(n){
+function applyRemoteDraw(n,silencioso){
   if(state.drawn.some(function(d){return d.n===n}))return;
   state.available=state.available.filter(function(x){return x!==n});
-  applyDraw(n);
+  applyDraw(n,silencioso);
 }
 function renderCurrent(n,L){currentEl().innerHTML='<div class="letter">'+L+'</div><div class="ball '+L+'">'+n+'</div><div class="letter">'+n+'</div>'}
 function renderHistory(){var el=historyEl();el.innerHTML='';state.drawn.slice().reverse().forEach(function(d){var e=document.createElement('div');e.className='mini '+d.letter;e.textContent=d.letter+d.n;el.appendChild(e)})}
@@ -1067,21 +1125,75 @@ function renderCards(){var el=cardsEl();if(!el)return;el.innerHTML='';
   state.selectedCardIds.forEach(function(id){
     var card=getCard(id);if(!card)return;
     var marks=getMarksFor(id);
-    var pname=(state.room&&state.playerNames[id])?(' — '+state.playerNames[id]):'';
+    var pname=(state.room&&state.playerNames[id])?(' — '+escHtml(state.playerNames[id])):'';
     var c=document.createElement('div');c.className='card'+(state.winners.includes(id)?' win':'');
-    var clearBtn=(state.room&&state.role==='globo')?'':'<div class="actions"><button data-clear="'+id+'">Limpar</button></div>';
+    var clearBtn='<div class="actions"><button data-full="'+id+'">⛶ Tela toda</button>'
+      +((state.room&&state.role==='globo')?'':'<button data-clear="'+id+'">Limpar</button>')+'</div>';
     c.innerHTML='<div class="head"><div class="num">CARTELA #'+String(id).padStart(2,'0')+pname+'</div>'+clearBtn+'</div>'
       +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
-      +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);var lastN=state.drawn.length?state.drawn[state.drawn.length-1].n:null;var hint=!m&&!f&&v===lastN;return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+' '+(hint?'hint':'')+'" data-card="'+id+'" data-val="'+v+'">'+(f?'':v)+'</div>'}).join('')+'</div>';
+      +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);var lastN=state.drawn.length?state.drawn[state.drawn.length-1].n:null;var hint=!m&&!f&&v===lastN;return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+' '+(hint?'hint':'')+'" data-card="'+id+'" data-val="'+v+'">'+(f?'FREE':v)+'</div>'}).join('')+'</div>';
     el.appendChild(c)});
-  el.querySelectorAll('.cell').forEach(function(c){c.onclick=function(){
-    if(state.room&&state.role==='globo')return; /* orador só observa as cartelas da sala */
-    var id=+c.dataset.card;var v=c.dataset.val;if(v==='FREE')return;
-    var set=state.marks[id]||(state.marks[id]=new Set(['FREE']));var num=+v;
-    if(set.has(num))set.delete(num);else set.add(num);
-    saveMarks();syncMyMarks();renderCards();checkWinners()}});
-  el.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=+b.dataset.clear;state.marks[id]=new Set(['FREE']);state.winners=state.winners.filter(function(w){return w!==id});saveMarks();syncMyMarks();renderCards()}});
+  el.querySelectorAll('.cell').forEach(function(c){c.onclick=function(){toggleMark(+c.dataset.card,c.dataset.val)}});
+  el.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=+b.dataset.clear;state.marks[id]=new Set(['FREE']);state.winners=state.winners.filter(function(w){return w!==id});delete state.announced[id];saveMarks();syncMyMarks();renderCards()}});
+  el.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){openFullCard(+b.dataset.full)}});
+  renderFullCard();
 }
+function toggleMark(id,v){
+  if(state.room&&state.role==='globo')return; /* orador só observa as cartelas da sala */
+  if(v==='FREE'||!id)return;
+  var set=state.marks[id]||(state.marks[id]=new Set(['FREE']));var num=+v;
+  if(set.has(num))set.delete(num);else set.add(num);
+  saveMarks();syncMyMarks();renderCards();checkWinners();
+}
+/* ===== v5: cartela tela toda (overlay proprio: o polling nao derruba) ===== */
+var fullWakeLock=null;
+function renderFullCard(){
+  var ov=$('#fullOverlay');if(!ov||!ov.classList.contains('on'))return;
+  var id=state.fullCardId;if(!id)return;
+  var card=getCard(id);if(!card)return;
+  var marks=getMarksFor(id);
+  var pname=(state.room&&state.playerNames[id])?(' — '+escHtml(state.playerNames[id])):'';
+  var last=state.drawn.length?state.drawn[state.drawn.length-1]:null;
+  $('#fullTitle').textContent='🎟 Cartela #'+String(id).padStart(2,'0');
+  $('#fullLast').textContent=last?('Bola: '+last.letter+' '+last.n):'Aguardando bola';
+  $('#fullBody').innerHTML='<div class="card'+(state.winners.includes(id)?' win':'')+'">'
+    +'<div class="head"><div class="num">CARTELA #'+String(id).padStart(2,'0')+pname+'</div></div>'
+    +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
+    +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);var hint=!m&&!f&&last&&v===last.n;return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+' '+(hint?'hint':'')+'" data-card="'+id+'" data-val="'+v+'">'+(f?'FREE':v)+'</div>'}).join('')+'</div></div>';
+  $('#fullBody').querySelectorAll('.cell').forEach(function(c){c.onclick=function(){toggleMark(+c.dataset.card,c.dataset.val)}});
+}
+function openFullCard(id){
+  id=+id||state.userCardId||state.chosenCardId||state.selectedCardIds[0]||null;
+  if(!id){avisoTroca('Escolha ou gere uma cartela primeiro para deixar em tela toda.');return}
+  state.fullCardId=id;
+  var ov=$('#fullOverlay');ov.classList.add('on');
+  document.body.style.overflow='hidden';
+  renderFullCard();track('cartela_tela_toda');
+  try{
+    var req=ov.requestFullscreen||ov.webkitRequestFullscreen;
+    if(req){var pr=req.call(ov);if(pr&&pr.catch)pr.catch(function(){})}
+  }catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){})}catch(e){}
+  try{if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request('screen').then(function(w){fullWakeLock=w}).catch(function(){})}catch(e){}
+}
+function closeFullCard(){
+  var ov=$('#fullOverlay');if(!ov)return;
+  ov.classList.remove('on');state.fullCardId=null;
+  document.body.style.overflow='';
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+  try{if(fullWakeLock){fullWakeLock.release();fullWakeLock=null}}catch(e){}
+}
+document.addEventListener('fullscreenchange',function(){
+  /* saiu da tela cheia pelo sistema (gesto/botao): fecha o overlay junto */
+  if(!document.fullscreenElement){
+    var ov=document.getElementById('fullOverlay');
+    if(ov&&ov.classList.contains('on')&&ov.dataset.native==='1'){ov.dataset.native='';closeFullCard()}
+  }else{
+    var ov2=document.getElementById('fullOverlay');if(ov2)ov2.dataset.native='1';
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFullCard()});
 function autoMarkAll(n){
   state.selectedCardIds.forEach(function(id){var card=getCard(id);if(!card)return;
     if(card.grid.flat().includes(n)){var set=state.marks[id]||(state.marks[id]=new Set(['FREE']));set.add(n)}});
@@ -1144,6 +1256,7 @@ function showWinnerFromRemote(cid){
   if(winnersEl())winnersEl().textContent=state.winners.map(function(i){return '#'+String(i).padStart(2,'0')}).join(', ');
 }
 function announceWin(id,winnerName){
+  if(state.announced[id])return;state.announced[id]=1;
   pauseAuto();
   var card=getCard(id);
   var nome=winnerName||('Cartela '+id);
@@ -1151,14 +1264,14 @@ function announceWin(id,winnerName){
   var marks=state.marks[id]||new Set(['FREE']);var ds=new Set(state.drawn.map(function(d){return d.n}));
   card.grid.flat().forEach(function(v){if(v!=='FREE'&&ds.has(v))marks.add(v)});
   var wb=$('#winBox');
-  wb.innerHTML='<h2>🎉 BINGO!</h2><p>'+(winnerName?('Parabéns, <b>'+nome+'</b>!'):('Cartela vencedora'))+' <b>#'+String(id).padStart(2,'0')+'</b></p>'
+  wb.innerHTML='<h2>🎉 BINGO!</h2><p>'+(winnerName?('Parabéns, <b>'+escHtml(nome)+'</b>!'):('Cartela vencedora'))+' <b>#'+String(id).padStart(2,'0')+'</b></p>'
     +'<div class="card win"><div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
     +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'
     +'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="primary" id="closeWin">Continuar</button></div>';
   $('#winOverlay').classList.add('on');
   $('#closeWin').onclick=function(){$('#winOverlay').classList.remove('on')};
   var gw=$('#globeWinner');if(gw){gw.innerHTML='<div class="card win" style="max-width:260px;margin-top:12px">'
-    +'<div class="num" style="text-align:center;margin-bottom:6px">'+(winnerName?('🏆 '+nome):('VENCEDORA #'+String(id).padStart(2,'0')))+'</div>'
+    +'<div class="num" style="text-align:center;margin-bottom:6px">'+(winnerName?('🏆 '+escHtml(nome)):('VENCEDORA #'+String(id).padStart(2,'0')))+'</div>'
     +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
     +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'" style="font-size:12px">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'}
   fireConfetti();
@@ -1184,7 +1297,7 @@ function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);st
 function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
 function doReset(broadcast){
   if(broadcast===undefined)broadcast=true;
-  pauseAuto();state.drawn=[];state.available=shuffleAll();state.winners=[];
+  pauseAuto();state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
   state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
   var gb=$('#gameOverBanner');if(gb)gb.classList.remove('on');
   state.selectedCardIds.forEach(function(id){state.marks[id]=new Set(['FREE'])});saveMarks();
@@ -1472,13 +1585,17 @@ function startPolling(){
 }
 function stopPolling(){if(state.pollTimer){clearInterval(state.pollTimer);state.pollTimer=null}}
 function pollOnce(){
-  if(!state.room)return Promise.resolve();
+  if(!state.room||state.polling)return Promise.resolve();
+  state.polling=true;
   var code=state.room.id;
   flushPendingDraws();
   return sbGet('bingo_draws?room_id=eq.'+encodeURIComponent(code)+'&order=ordem.asc&select=n,letter,ordem')
     .then(function(draws){
       setNetUI(true);
-      (draws||[]).forEach(function(d){applyRemoteDraw(d.n)});
+      var novos=(draws||[]).filter(function(d){return !state.drawn.some(function(x){return x.n===d.n})});
+      /* entrando no meio do jogo: aplica as antigas em silencio,
+         so a ultima bola fala (antes falava todas de uma vez) */
+      novos.forEach(function(d,i){applyRemoteDraw(d.n,i<novos.length-1)});
       return sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=status,winner_name,winner_card_id');
     })
     .then(function(rows){
@@ -1507,7 +1624,8 @@ function pollOnce(){
         }else{renderCards()}
       }
       renderPlayers();
-    });
+    })
+    .then(function(){state.polling=false},function(e){state.polling=false;throw e});
 }
 function resetRoom(){
   if(!state.room||state.role!=='globo')return;
@@ -1540,7 +1658,7 @@ function sortearCartelaNova(excluir){
   return cid;
 }
 function avisoTroca(txt){var el=$('#syncStatus');if(el)el.textContent=txt}
-/* v4 — Gerar OUTRA cartela: continua no MESMO grupo, so troca a cartela
+/* v4/v5 — Gerar OUTRA cartela: continua no MESMO grupo, so troca a cartela
    (sorteia uma livre, diferente da atual, e limpa as marcacoes antigas).
    Trocar de grupo e sair mantendo a cartela (ver leaveRoom). */
 var trocandoCartela=false;
@@ -1596,7 +1714,7 @@ function gerarOutraCartelaNoGrupo(){
    A pessoa pode voltar com a MESMA cartela no MESMO grupo,
    ou gerar outra cartela se quiser. Nada e apagado sem ela pedir. */
 function leaveRoom(opts){
-  opts=opts||{};
+  opts=opts||{};closeFullCard();
   var eraJogador=state.role==='usuario';
   var cartelaGuardada=state.userCardId||state.chosenCardId;
   var grupoGuardado=state.room?state.room.id:state.lastGroup;
@@ -1670,6 +1788,8 @@ window.addEventListener('DOMContentLoaded',function(){
   $('#btnLocal').onclick=function(){$('#cardPicker').classList.add('on')};
   $('#backRole').onclick=function(){$('#cardPicker').classList.remove('on')};
   $('#btnSwapCard').onclick=function(){gerarOutraCartelaNoGrupo()};
+  $('#btnFullCard').onclick=function(){openFullCard()};
+  $('#btnCloseFull').onclick=function(){closeFullCard()};
   $('#btnSwapRoom').onclick=function(){
     if(state.role==='globo')gerarNovoGrupo();
     else leaveRoom({openJoin:true,code:''}); /* trocar de grupo mantendo a cartela */
@@ -1713,8 +1833,11 @@ window.addEventListener('DOMContentLoaded',function(){
   renderGlobeBalls();
   requestAnimationFrame(globeTick);
   setTimeout(renderGlobeBalls,50);
-  /* restaura sessão: volta direto para a sala/papel guardado */
-  if(state.role){
+  /* restaura sessão: volta direto para a sala/papel guardado.
+     Link ?sala= tem prioridade (entrar no grupo do link, nao no antigo). */
+  if(salaParam){showRoleScreen()}
+  else if(state.role==='usuario'&&!state.userCardId){showRoleScreen()}
+  else if(state.role){
     if(state.roomId){
       sbGet('bingo_rooms?id=eq.'+encodeURIComponent(state.roomId)+'&select=id,status,winner_name,winner_card_id,win_mode,speed')
         .then(function(rows){
