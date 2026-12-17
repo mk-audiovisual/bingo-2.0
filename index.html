@@ -294,7 +294,7 @@ footer b{color:#f5d76e}
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v5</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v6</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -305,7 +305,7 @@ footer b{color:#f5d76e}
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v5 — Entrar no sistema</h1>
+    <h1>MK Bingos v6 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -332,21 +332,18 @@ footer b{color:#f5d76e}
       <img class="mklogo" src="icon-192.png" alt="MK Bingos" style="width:56px;height:56px;border-radius:14px">
       <h1 style="font-size:26px">MK Bingos</h1>
     </div>
-    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v5 · CARTELA TELA TODA</span></div>
-    <p class="sub" style="text-align:center;margin-bottom:22px">Agora você <b>escolhe ou gera sua cartela antes</b>, coloca o código do grupo e já entra com ela. Dentro do jogo, toque em <b>⛶ Cartela tela toda</b> para a cartela ocupar a tela inteira do celular.</p>
-    <div class="roleGrid">
+    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v6 · TELA INICIAL LIMPA</span></div>
+    <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
-        <p>Quem comanda o bingo: gera o grupo (pode gerar vários), sorteia as bolas, controla o jogo e vê os jogadores.</p>
       </button>
       <button class="roleCard" id="chooseUser">
         <div class="icon">🎟</div><h3>Entrar com a CARTELA</h3>
-        <p>Jogador: escolha sua cartela ou toque em selecionar automático para gerar, depois coloque o código do grupo e entre já com ela.</p>
       </button>
     </div>
 
     <div class="joinForm" id="joinForm">
-      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v5</span></h3>
+      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v6</span></h3>
       <p id="returnInfo" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.5);color:#a8f0d8;font-size:14px;line-height:1.45"></p>
       <label for="playerName">1) Seu nome</label>
       <input type="text" id="playerName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
@@ -363,7 +360,6 @@ footer b{color:#f5d76e}
       <p class="sub" id="cardChoiceMsg" style="margin-top:8px;color:#a8f0d8"></p>
       <label for="roomCode">3) Código do grupo do bingo</label>
       <input type="text" id="roomCode" placeholder="Ex.: BINGO-4821" maxlength="12" autocomplete="off" autocapitalize="characters">
-      <p class="sub" style="margin-top:8px">Você já entra no grupo com a cartela selecionada acima. Se sair, pode voltar com a mesma cartela no mesmo grupo — ou gerar outra cartela, se quiser.</p>
       <div class="err" id="joinErr"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="gold" id="btnJoin" style="flex:1">Entrar no grupo com minha cartela</button>
@@ -371,16 +367,16 @@ footer b{color:#f5d76e}
       </div>
     </div>
 
-    <div id="entryGroups" style="margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px">
+    <div id="entryExtras" style="text-align:center;margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="ghost" id="btnToggleGroups" type="button" style="font-size:13px">👥 Grupos neste aparelho</button>
+      <button class="ghost" id="btnLocal" type="button" style="font-size:13px">Jogar neste aparelho</button>
+    </div>
+    <div id="entryGroups" style="display:none;margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px">
       <strong>👥 Grupos gerados neste aparelho</strong>
-      <p class="sub" style="margin-top:4px">O sistema gera vários grupos: cada código é um grupo separado para a galera entrar.</p>
       <div id="entryGroupsList"><div class="sub" style="margin-top:8px">Nenhum grupo gerado ainda neste aparelho.</div></div>
       <button class="gold" id="btnNewGroupEntry" type="button" style="margin-top:12px;width:100%">➕ Gerar um grupo novo (orador)</button>
     </div>
 
-    <div style="text-align:center;margin-top:18px">
-      <button class="ghost" id="btnLocal" style="font-size:13px">Jogar no mesmo aparelho (modo local, sem sala)</button>
-    </div>
   </div>
 
   <div class="cardPicker" id="cardPicker">
@@ -398,7 +394,7 @@ footer b{color:#f5d76e}
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v5</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v6</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -930,8 +926,27 @@ function dropBall(n,L){
 window.addEventListener('resize',function(){/* o raio é lido a cada quadro */});
 
 /* ---------- Jogo (base original, preservada) ---------- */
-function showRoleScreen(){$('#roleScreen').classList.add('on');$('#app').style.display='none'}
-function hideRoleScreen(){$('#roleScreen').classList.remove('on');$('#app').style.display='grid'}
+/* v6: tela inicial LIMPA — so os botoes Orador / Entrar com a cartela.
+   O conteudo (nome, cartela, codigo do grupo) so aparece ao apertar
+   "Entrar com a CARTELA". Voltar/sair retorna pra tela limpa. */
+function mostrarTelaInicialLimpa(){
+  var jf=$('#joinForm');if(jf)jf.classList.remove('on');
+  var rg=$('#roleGrid');if(rg)rg.style.display='';
+  var ex=$('#entryExtras');if(ex)ex.style.display='flex';
+  var eg=$('#entryGroups');if(eg)eg.style.display='none';
+  var cp=$('#cardPicker');if(cp)cp.classList.remove('on');
+}
+function abrirEntradaCartela(){
+  var rg=$('#roleGrid');if(rg)rg.style.display='none';
+  var ex=$('#entryExtras');if(ex)ex.style.display='none';
+  var eg=$('#entryGroups');if(eg)eg.style.display='none';
+  var cp=$('#cardPicker');if(cp)cp.classList.remove('on');
+  $('#joinForm').classList.add('on');
+  garantirCartelaSelecionada();atualizarInfoRetorno();
+  var rs=$('#roleScreen');if(rs)rs.scrollTop=0;
+}
+function showRoleScreen(){$('#roleScreen').classList.add('on');$('#app').style.display='none';mostrarTelaInicialLimpa();soltarTelaAcesa()}
+function hideRoleScreen(){$('#roleScreen').classList.remove('on');$('#app').style.display='grid';manterTelaAcesa()}
 
 /* ---------- v4/v5: escolha da cartela + vários grupos ---------- */
 function fmtCard(id){return '#'+String(id||0).padStart(2,'0')}
@@ -973,11 +988,8 @@ function renderGroups(){
     el.querySelectorAll('[data-group-orador]').forEach(function(b){b.onclick=function(){entrarGrupoComoOrador(b.getAttribute('data-group-orador'))}});
     el.querySelectorAll('[data-group-jogador]').forEach(function(b){b.onclick=function(){
       var code=b.getAttribute('data-group-jogador');
-      $('#joinForm').classList.add('on');
       var rc=$('#roomCode');if(rc)rc.value=code;
-      garantirCartelaSelecionada();
-      atualizarInfoRetorno();
-      var jf=$('#joinForm');if(jf)jf.scrollIntoView({behavior:'smooth',block:'center'});
+      abrirEntradaCartela();
     }});
     el.querySelectorAll('[data-group-enter]').forEach(function(b){b.onclick=function(){
       var code=b.getAttribute('data-group-enter');
@@ -1009,7 +1021,7 @@ function gerarCartelaAutomatica(){
   var nova=sortearCartelaNova(antiga);
   /* gerar outra limpa o histórico/marcações da cartela anterior neste aparelho */
   if(antiga&&state.marks[antiga]){delete state.marks[antiga];saveMarks()}
-  setChosenCard(nova,'🎲 Cartela '+fmtCard(nova)+' gerada no automático. Agora coloque o código do grupo e entre já com ela.');
+  setChosenCard(nova,'🎲 Cartela '+fmtCard(nova)+' gerada.');
   track('gerou_cartela_automatico');
   return nova;
 }
@@ -1026,7 +1038,7 @@ function buildJoinPickGrid(){
       if(state.chosenCardId&&state.chosenCardId!==c.id&&state.marks[state.chosenCardId]){
         delete state.marks[state.chosenCardId];saveMarks();
       }
-      setChosenCard(c.id,'🎟 Cartela '+fmtCard(c.id)+' escolhida. Agora coloque o código do grupo e entre já com ela.');
+      setChosenCard(c.id,'🎟 Cartela '+fmtCard(c.id)+' escolhida.');
     };
     el.appendChild(b);
   });
@@ -1036,8 +1048,7 @@ function atualizarInfoRetorno(){
   var el=$('#returnInfo');if(!el)return;
   if(state.lastGroup&&state.chosenCardId){
     el.style.display='block';
-    el.innerHTML='Você saiu do grupo <b>'+escHtml(state.lastGroup)+'</b> com a cartela <b>'+fmtCard(state.chosenCardId)+'</b>. '
-      +'Pode entrar de novo no <b>mesmo grupo com a mesma cartela</b> — ou tocar em <b>gerar cartela</b> para pegar outra, se quiser.';
+    el.innerHTML='Grupo <b>'+escHtml(state.lastGroup)+'</b> · cartela <b>'+fmtCard(state.chosenCardId)+'</b> — volte com a mesma ou gere outra.';
   }else{el.style.display='none';el.innerHTML=''}
 }
 
@@ -1145,8 +1156,37 @@ function toggleMark(id,v){
   if(set.has(num))set.delete(num);else set.add(num);
   saveMarks();syncMyMarks();renderCards();checkWinners();
 }
+/* ===== v6: tela PERMANENTE acesa no jogo (orador e jogador) =====
+   Enquanto estiver na tela do orador ou do jogador (inclusive cartela
+   tela toda), a tela do celular nao apaga. Se o sistema soltar a trava
+   (trocou de app, bloqueou), ela e pedida de novo ao voltar. So solta
+   ao sair do jogo pra tela inicial. Onde o aparelho nao permite
+   (navegador antigo), o jogo segue normal, sem mensagem na tela. */
+var gameWakeLock=null,wakeLockPedido=false;
+function noJogo(){var a=$('#app');return !!(a&&a.style.display!=='none'&&state.role)}
+function manterTelaAcesa(){
+  if(gameWakeLock||wakeLockPedido)return;
+  if(!(navigator.wakeLock&&navigator.wakeLock.request))return;
+  wakeLockPedido=true;
+  navigator.wakeLock.request('screen').then(function(w){
+    wakeLockPedido=false;gameWakeLock=w;
+    w.addEventListener('release',function(){
+      if(gameWakeLock===w)gameWakeLock=null;
+      if(noJogo()&&document.visibilityState==='visible')manterTelaAcesa();
+    });
+    if(!noJogo())soltarTelaAcesa();
+  }).catch(function(){wakeLockPedido=false});
+}
+function soltarTelaAcesa(){
+  var w=gameWakeLock;gameWakeLock=null;
+  try{if(w)w.release()}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&noJogo())manterTelaAcesa();
+});
+/* alguns aparelhos so liberam apos toque: qualquer toque no jogo reforca */
+document.addEventListener('pointerdown',function(){if(noJogo())manterTelaAcesa()},{passive:true});
 /* ===== v5: cartela tela toda (overlay proprio: o polling nao derruba) ===== */
-var fullWakeLock=null;
 function renderFullCard(){
   var ov=$('#fullOverlay');if(!ov||!ov.classList.contains('on'))return;
   var id=state.fullCardId;if(!id)return;
@@ -1174,7 +1214,7 @@ function openFullCard(id){
     if(req){var pr=req.call(ov);if(pr&&pr.catch)pr.catch(function(){})}
   }catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){})}catch(e){}
-  try{if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request('screen').then(function(w){fullWakeLock=w}).catch(function(){})}catch(e){}
+  manterTelaAcesa();
 }
 function closeFullCard(){
   var ov=$('#fullOverlay');if(!ov)return;
@@ -1182,7 +1222,7 @@ function closeFullCard(){
   document.body.style.overflow='';
   try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
-  try{if(fullWakeLock){fullWakeLock.release();fullWakeLock=null}}catch(e){}
+  if(noJogo())manterTelaAcesa();else soltarTelaAcesa(); /* fechar tela toda NAO apaga: segue acesa no jogo */
 }
 document.addEventListener('fullscreenchange',function(){
   /* saiu da tela cheia pelo sistema (gesto/botao): fecha o overlay junto */
@@ -1744,11 +1784,9 @@ function leaveRoom(opts){
   var rc=$('#roomCode');if(rc)rc.value=(opts.code!==undefined?opts.code:(grupoGuardado||''));
   atualizarInfoRetorno();
   renderGroups();
-  showRoleScreen();
-  if(opts.openJoin!==false&&eraJogador){
-    $('#joinForm').classList.add('on');
-    garantirCartelaSelecionada();
-    atualizarInfoRetorno();
+  showRoleScreen(); /* tela inicial limpa */
+  if(opts.openJoin===true&&eraJogador){
+    abrirEntradaCartela();
   }
 }
 /* ---------- Tela inicial / eventos ---------- */
@@ -1764,24 +1802,26 @@ window.addEventListener('DOMContentLoaded',function(){
   fillVoiceSelect();
   var params=new URLSearchParams(location.search);
   var salaParam=params.get('sala')||'';
-  if(salaParam){var rc=$('#roomCode');if(rc)rc.value=normalizeRoomCode(salaParam);$('#joinForm').classList.add('on')}
+  if(salaParam){var rc=$('#roomCode');if(rc)rc.value=normalizeRoomCode(salaParam)}
   var savedName=state.playerName;if(savedName){var pn=$('#playerName');if(pn)pn.value=savedName}
   if(!salaParam){var rc2=$('#roomCode');if(rc2)rc2.value=state.roomId||state.lastGroup||''}
-  garantirCartelaSelecionada(); /* ja abre com uma cartela gerada/selecionada visivel */
+  garantirCartelaSelecionada();
   atualizarInfoRetorno();
   renderGroups();
+  if(salaParam)abrirEntradaCartela();else mostrarTelaInicialLimpa();
 
   $('#chooseGlobo').onclick=function(){enterAsOrador(false)};
   $('#btnNewGroupEntry').onclick=function(){gerarNovoGrupo()};
   $('#btnNewGroup').onclick=function(){gerarNovoGrupo()};
-  $('#chooseUser').onclick=function(){$('#joinForm').classList.add('on');$('#cardPicker').classList.remove('on');garantirCartelaSelecionada();atualizarInfoRetorno()};
+  $('#chooseUser').onclick=function(){abrirEntradaCartela()};
   $('#btnAutoCard').onclick=function(){gerarCartelaAutomatica();var e=$('#joinErr');if(e)e.textContent=''};
   $('#btnPickCard').onclick=function(){
     var g=$('#joinPickGrid');var abrir=g.style.display==='none';
     g.style.display=abrir?'grid':'none';
     $('#btnPickCard').textContent=abrir?'Fechar números':'Escolher número';
   };
-  $('#btnJoinBack').onclick=function(){$('#joinForm').classList.remove('on')};
+  $('#btnJoinBack').onclick=function(){mostrarTelaInicialLimpa()};
+  $('#btnToggleGroups').onclick=function(){var eg=$('#entryGroups');var abrir=eg.style.display==='none';eg.style.display=abrir?'block':'none';if(abrir)renderGroups()};
   $('#btnJoin').onclick=function(){joinRoom($('#roomCode').value,$('#playerName').value)};
   $('#roomCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
@@ -1795,7 +1835,7 @@ window.addEventListener('DOMContentLoaded',function(){
     else leaveRoom({openJoin:true,code:''}); /* trocar de grupo mantendo a cartela */
   };
   $('#switchRole').onclick=function(){leaveRoom({openJoin:false})};
-  $('#btnLeaveRoom').onclick=function(){leaveRoom({openJoin:true})};
+  $('#btnLeaveRoom').onclick=function(){leaveRoom({openJoin:false})}; /* sair: tela inicial limpa */
   $('#btnDraw').onclick=function(){if(!state.spinning)drawNext()};
   $('#btnAuto').onclick=function(){toggleAuto()};
   $('#btnReset').onclick=function(){if(state.room&&state.role==='globo'){resetRoom()}else{doReset(true)}};
