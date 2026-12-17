@@ -442,7 +442,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v12</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v13</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -453,7 +453,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v12 — Entrar no sistema</h1>
+    <h1>MK Bingos v13 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -481,7 +481,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v12</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v13</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -543,7 +543,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v12</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v13</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -1389,11 +1389,27 @@ function autoMarkAll(n){
   saveMarks();syncMyMarks();renderCards();
 }
 function syncMyMarks(){
-  if(!state.room||state.role!=='usuario')return;
-  var id=state.userCardId;if(!id)return;
+  if(!state.room||state.role!=='usuario')return Promise.resolve(false);
+  var id=state.userCardId;if(!id)return Promise.resolve(false);
   var marks=[... (state.marks[id]||new Set(['FREE']))].filter(function(v){return v!=='FREE'});
-  sbPatch('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+id),{marks:marks,updated_at:new Date().toISOString()})
-    .catch(function(){/* offline: fica só local, sincroniza na próxima marcação */});
+  var sala=state.room.id;
+  /* Pendente gravado no aparelho: se cair a internet ou fechar, a marcacao
+     nao se perde e sobe sozinha quando a conexao voltar. */
+  try{localStorage.setItem('bingo.pendingMarks',JSON.stringify({room:sala,card:id,marks:marks,em:Date.now()}))}catch(e){}
+  return sbPatch('bingo_players?id=eq.'+encodeURIComponent(sala+':'+id),{marks:marks,updated_at:new Date().toISOString()})
+    .then(function(){
+      try{var pend=JSON.parse(localStorage.getItem('bingo.pendingMarks')||'null');
+        if(pend&&pend.room===sala&&pend.card===id&&JSON.stringify(pend.marks)===JSON.stringify(marks))localStorage.removeItem('bingo.pendingMarks');}catch(e){}
+      updateNetUI();return true;
+    })
+    .catch(function(){updateNetUI();return false});
+}
+function flushPendingMarks(){
+  try{
+    var pend=JSON.parse(localStorage.getItem('bingo.pendingMarks')||'null');
+    if(pend&&state.room&&pend.room===state.room.id&&state.role==='usuario'&&pend.card===state.userCardId)return syncMyMarks();
+  }catch(e){}
+  return Promise.resolve(false);
 }
 
 function isWinner(card,marks){var g=card.grid;var has=function(v){return v==='FREE'||marks.has(v)};
@@ -1541,25 +1557,41 @@ function setNetUI(online,txt){
   state.sbOnline=online;
   var d=$('#netDot'),t=$('#netText');
   if(d)d.className='dot'+(online?'':' off');
-  if(t)t.textContent=txt||(online?'sala ativa':'sem internet — modo local');
+  if(t){
+    var base=txt||(online?'sala ativa':'sem internet — modo local');
+    var extra='';
+    if(online&&state.lastSync)extra+=' · sincronizado '+new Date(state.lastSync).toLocaleTimeString('pt-BR');
+    var pend=(state.pendingDraws?state.pendingDraws.length:0);
+    try{if(localStorage.getItem('bingo.pendingMarks'))pend+=1}catch(e){}
+    if(pend)extra+=' · '+pend+' pendente(s) neste aparelho';
+    t.textContent=base+extra;
+  }
 }
 function updateNetUI(){if(state.roomLocal){setNetUI(false,'modo local — sala não criada no banco');return}setNetUI(state.sbOnline,state.room?('sala '+state.room.id+' ativa'):(state.sbOnline?'conectado':'sem internet — modo local'))}
 function sbInsertDraw(n){
   if(!state.room)return;
   var ordem=state.drawn.length+1;
   var body={id:state.room.id+':'+n,room_id:state.room.id,n:n,letter:letterFor(n),ordem:ordem,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
-  sbPost('bingo_draws',body).then(function(){
+  sbPost('bingo_draws?on_conflict=id',body,'resolution=merge-duplicates,return=minimal').then(function(){
+    state.pendingDraws=state.pendingDraws.filter(function(b){return b.id!==body.id});persistPendingDraws();
     setNetUI(true);
     if(state.drawn.length===1){
       sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id),{status:'jogando',updated_at:new Date().toISOString()}).catch(function(){});
     }
-  }).catch(function(){state.pendingDraws.push(body);setNetUI(false)});
+  }).catch(function(){if(!state.pendingDraws.some(function(b){return b.id===body.id}))state.pendingDraws.push(body);persistPendingDraws();setNetUI(false)});
+}
+function persistPendingDraws(){
+  try{localStorage.setItem('bingo.pendingDraws',JSON.stringify(state.pendingDraws||[]))}catch(e){}
 }
 function flushPendingDraws(){
   if(!state.room||!state.pendingDraws.length)return;
-  var list=state.pendingDraws.splice(0);
+  var list=state.pendingDraws.splice(0);persistPendingDraws();
   list.forEach(function(b){
-    sbPost('bingo_draws',b).catch(function(){state.pendingDraws.push(b)});
+    if(b.room_id!==state.room.id){state.pendingDraws.push(b);persistPendingDraws();return}
+    /* Upsert pelo id: repetir o envio nao duplica nem trava a fila. */
+    sbPost('bingo_draws?on_conflict=id',b,'resolution=merge-duplicates,return=minimal')
+      .then(function(){updateNetUI()})
+      .catch(function(){if(!state.pendingDraws.some(function(x){return x.id===b.id}))state.pendingDraws.push(b);persistPendingDraws();updateNetUI()});
   });
 }
 function createRoom(attempt){
@@ -1765,8 +1797,9 @@ function startPolling(){
   stopPolling();
   if(!state.room)return;
   var tick=function(){
-    if(!state.room)return;
+    if(!state.room||document.visibilityState==='hidden')return;
     if(state.roomLocal)trySyncLocalRoom();
+    flushPendingMarks();
     pollOnce().catch(function(){setNetUI(false)});
   };
   state.pollTimer=setInterval(tick,2500);
@@ -1812,6 +1845,20 @@ function pollOnce(){
           state.selectedCardIds=ids;renderCards();
         }else{renderCards()}
       }
+      if(state.role==='usuario'&&state.userCardId){
+        var meu=state.players.filter(function(p){return p.card_id===state.userCardId})[0];
+        var pend=null;try{pend=JSON.parse(localStorage.getItem('bingo.pendingMarks')||'null')}catch(e){}
+        if(meu&&pend&&pend.room===state.room.id&&pend.card===state.userCardId){
+          /* Marcacao pendente deste aparelho vence: sobe sem ser apagada
+             pelo estado antigo do servidor. */
+          syncMyMarks();
+        }else if(meu){
+          /* Sem pendente: marcacao feita em outro aparelho aparece aqui. */
+          state.marks[state.userCardId]=new Set(['FREE'].concat(meu.marks||[]));
+          saveMarks();renderCards();
+        }
+      }
+      state.lastSync=Date.now();updateNetUI();
       renderPlayers();
     })
     .then(function(){state.polling=false},function(e){state.polling=false;throw e});
@@ -2093,5 +2140,120 @@ window.addEventListener('DOMContentLoaded',function(){
 </script>
 <script>window.MK_FACE_AUTH={system:"mk-bingos",systemName:"MK Bingos",alwaysShow:false}</script>
 <script src="mk-face-auth.js" defer></script>
+
+<script>/* ===== TEMPO REAL v13: retomar na hora e nao perder pendente ===== */
+(function(){
+"use strict";
+try{
+  var guardadas=JSON.parse(localStorage.getItem('bingo.pendingDraws')||'[]');
+  if(Array.isArray(guardadas)){
+    guardadas.forEach(function(b){
+      if(b&&b.id&&!state.pendingDraws.some(function(x){return x.id===b.id}))state.pendingDraws.push(b);
+    });
+  }
+}catch(e){}
+var agendado=null;
+function retomar(){
+  if(document.visibilityState==="hidden")return;
+  try{
+    if(state.roomLocal)trySyncLocalRoom();
+    flushPendingDraws();flushPendingMarks();
+    if(state.room)pollOnce().catch(function(){setNetUI(false)});
+    updateNetUI();
+  }catch(e){}
+}
+function agora(){if(agendado)clearTimeout(agendado);agendado=setTimeout(retomar,250)}
+window.addEventListener("focus",agora);
+window.addEventListener("pageshow",agora);
+window.addEventListener("online",agora);
+window.addEventListener("offline",function(){setNetUI(false)});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
+})();
+</script>
+
+<script>/* ===== TEMPO REAL v13: trava/login da Central sem recarregar =====
+   Polling de 4s somente com a tela visivel + foco/visibility/pageshow/online.
+   Nao mexe no documento local nem nas assinaturas deste aparelho, nao rouba
+   foco e so muda a tela do portao quando a trava muda ou o acesso e revogado.
+   Login, senha, facial e permissoes preservados. */
+(function(){
+"use strict";
+var APP="bingo-2.0", SB_URL="https://pxgseazqbdsiqinrosio.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo", MOSTRAR_IND=false;
+var SES="mk-sessao-"+APP, TRAVA="mk-trava-"+APP;
+var ocupado=false, ultimoTravado=null, agendado=null;
+function $(id){return document.getElementById(id)}
+function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function hora(){return new Date().toLocaleTimeString("pt-BR")}
+function ind(txt,cor){
+  if(!MOSTRAR_IND)return;
+  var el=$("mkSyncStatus");
+  if(!el){
+    el=document.createElement("span");el.id="mkSyncStatus";el.setAttribute("aria-live","polite");
+    el.title="Trava e login conferidos com a Central. O documento e as assinaturas ficam neste aparelho.";
+    el.style.cssText="display:inline-block;margin-left:8px;font-size:12px;font-weight:800;vertical-align:middle";
+    var ref=document.querySelector("#appVersion");
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(el,ref.nextSibling);else document.body.appendChild(el);
+  }
+  el.textContent=txt;el.style.color=cor||"";
+}
+function mostrarPortao(id){
+  var g=$("mk-gate");if(!g)return;g.style.display="";
+  ["mk-gate-check","mk-gate-locked","mk-gate-login","mk-gate-forgot"].forEach(function(x){
+    var e=$(x);if(e)e.style.display=(x===id?"":"none");
+  });
+}
+function esconderPortao(){var g=$("mk-gate");if(g)g.style.display="none"}
+function sessao(){var s=ls(SES);return (s&&s.nome&&s.exp&&Date.now()<s.exp)?s:null}
+function temSistema(sis){return String(sis||"").split(",").map(function(x){return x.trim()}).indexOf(APP)!==-1}
+function cab(){return {apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}}
+async function ciclo(){
+  if(ocupado||document.visibilityState==="hidden")return;
+  ocupado=true;
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/sistemas?codigo=eq."+encodeURIComponent(APP)+"&select=travado",{headers:cab(),cache:"no-store"});
+    if(!r.ok)throw new Error("http "+r.status);
+    var rows=await r.json();
+    var travado=!!(rows&&rows[0]&&rows[0].travado===true);
+    /* Logins ativos sem hash de senha: so existencia, sistema e admin. */
+    var r2=await fetch(SB_URL+"/rest/v1/logins?ativo=eq.true&select=login,sistemas,admin",{headers:cab(),cache:"no-store"});
+    if(!r2.ok)r2=await fetch(SB_URL+"/rest/v1/logins?ativo=eq.true&select=login,sistemas",{headers:cab(),cache:"no-store"});
+    if(!r2.ok)throw new Error("http "+r2.status);
+    var logins=await r2.json();if(!Array.isArray(logins))logins=[];
+    var temLogin=logins.some(function(x){return temSistema(x.sistemas)});
+    try{localStorage.setItem(TRAVA,JSON.stringify({travado:travado,temLogin:temLogin,ts:Date.now()}))}catch(e){}
+    var s=sessao();
+    if(travado){
+      if(ultimoTravado!==true)mostrarPortao("mk-gate-locked");
+    }else if(s){
+      var meu=String(s.login||"").trim().toLowerCase();
+      var reg=null;
+      for(var i=0;i<logins.length;i++){if(String(logins[i].login||"").trim().toLowerCase()===meu){reg=logins[i];break}}
+      var ok=reg?(reg.admin===true||meu==="claudinho"||temSistema(reg.sistemas)):(meu==="claudinho");
+      if(ok)esconderPortao();
+      else{
+        try{localStorage.removeItem(SES)}catch(e){}
+        if(temLogin)mostrarPortao("mk-gate-login");else esconderPortao();
+      }
+    }else if(ultimoTravado===true){
+      /* Acabou de destravar na Central: volta sem recarregar a pagina. */
+      if(temLogin)mostrarPortao("mk-gate-login");else esconderPortao();
+    }
+    ultimoTravado=travado;
+    ind("● Sincronizado "+hora(),"#22c55e");
+  }catch(e){
+    ind("● Sem internet — tentando de novo","#f59e0b");
+  }
+  ocupado=false;
+}
+function agora(){if(agendado)clearTimeout(agendado);agendado=setTimeout(ciclo,250)}
+setInterval(ciclo,4000);
+setTimeout(ciclo,1200);
+window.addEventListener("focus",agora);
+window.addEventListener("pageshow",agora);
+window.addEventListener("online",agora);
+window.addEventListener("offline",function(){ind("● Sem internet — tentando de novo","#f59e0b")});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
+})();
+</script>
 </body>
 </html>
