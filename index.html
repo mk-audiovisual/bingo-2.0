@@ -439,10 +439,10 @@ try{obs=new MutationObserver(function(){tentar()});
 #mk-gate .mk-spin{width:34px;height:34px;border:3px solid #33415e;border-top-color:#d4af37;border-radius:50%;margin:14px auto;animation:mkspin 1s linear infinite}
 @keyframes mkspin{to{transform:rotate(360deg)}}
 </style>
-<div id="mk-gate" role="dialog" aria-label="Acesso restrito">
+<div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v14</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v15</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -453,7 +453,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v14 — Entrar no sistema</h1>
+    <h1>MK Bingos v15 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -481,7 +481,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v14</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v15</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -543,7 +543,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v14</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v15</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -2138,9 +2138,6 @@ window.addEventListener('DOMContentLoaded',function(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("on"))fechar();});
 })();
 </script>
-<script>window.MK_FACE_AUTH={system:"mk-bingos",systemName:"MK Bingos",alwaysShow:false}</script>
-<script src="mk-face-auth.js" defer></script>
-
 <script>/* ===== TEMPO REAL v13: retomar na hora e nao perder pendente ===== */
 (function(){
 "use strict";
@@ -2254,6 +2251,10 @@ window.addEventListener("online",agora);
 window.addEventListener("offline",function(){ind("● Sem internet — tentando de novo","#f59e0b")});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")agora()});
 })();
+</script>
+<style id="bingo-sem-login-css">#mk-gate-check,#mk-gate-login,#mk-gate-forgot{display:none!important}</style>
+<script>/* MK Bingos sem login/senha/rosto: abre direto; só a trava da Central pode bloquear. */
+(function(){function aplicar(){var g=document.getElementById('mk-gate'),l=document.getElementById('mk-gate-locked');if(!g)return;var travado=l&&l.style.display!=='none'&&getComputedStyle(l).display!=='none';g.style.display=travado?'':'none';}aplicar();setInterval(aplicar,150);new MutationObserver(aplicar).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});})();
 </script>
 </body>
 </html>
