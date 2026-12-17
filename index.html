@@ -355,6 +355,37 @@ footer b{color:#f5d76e}
 </style>
 </head>
 <body>
+<script>/* MK abre-direto: abertura NUNCA espera a Central.
+ Login/sistema aparece na hora; trava e conferida em segundo plano pelo
+ codigo original e so bloqueia com travado=true positivo ou cache travado.
+ Senha/facial/permissoes intactos. Cliente ?contrato= sem login. */
+(function(){var CODIGOS=["bingo-2.0", "mk-bingos"];
+function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function cacheTravado(){for(var i=0;i<CODIGOS.length;i++){var c=CODIGOS[i],t=ls("mk-trava-"+c);
+ if(t&&t.travado===true)return true;
+ try{if(localStorage.getItem(c+"-travado")==="1")return true}catch(e){}}return false}
+function sessaoOk(){for(var i=0;i<CODIGOS.length;i++){var s=ls("mk-sessao-"+CODIGOS[i]);
+ if(s&&s.nome&&s.exp&&Date.now()<s.exp)return true}return false}
+function clienteContrato(){try{return new URLSearchParams(location.search).has("contrato")}catch(e){return /[?&]contrato=/.test(location.search)}}
+function vis(el){return !!el&&el.style.display!=="none"}
+function aplicar(){var gate=document.getElementById("mk-gate");if(!gate)return;
+ var check=document.getElementById("mk-gate-check"),locked=document.getElementById("mk-gate-locked"),
+ login=document.getElementById("mk-gate-login"),forgot=document.getElementById("mk-gate-forgot");
+ if(clienteContrato()){gate.style.display="none";return}
+ if(cacheTravado()){if(check)check.style.display="none";if(login)login.style.display="none";
+  if(forgot)forgot.style.display="none";if(locked)locked.style.display="";gate.style.display="";return}
+ if(sessaoOk()){gate.style.display="none";return}
+ /* Nao espera Central: se ainda esta em "verificando", mostra login ja.
+    Se o codigo original depois disser travado=true, ele troca p/ travado;
+    se nao houver login ativo, ele libera o sistema. */
+ if(vis(check)){check.style.display="none";
+  if(login){login.style.display="";gate.style.display=""}
+  else gate.style.display="none";}}
+aplicar();
+var n=0,t=setInterval(function(){aplicar();if(++n>600)clearInterval(t)},25);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",aplicar);
+})();</script>
+
 <!-- TRAVA DE LOGIN — Central de Uso MK (Supabase) -->
 <style>
 #mk-gate{position:fixed;inset:0;z-index:2147483647;background:#0b1220;color:#e8ecf4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
@@ -375,7 +406,7 @@ footer b{color:#f5d76e}
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v10</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v11</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -386,7 +417,7 @@ footer b{color:#f5d76e}
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v8 — Entrar no sistema</h1>
+    <h1>MK Bingos v11 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -414,7 +445,7 @@ footer b{color:#f5d76e}
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v10</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v11</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -476,7 +507,7 @@ footer b{color:#f5d76e}
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v10</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v11</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -2026,59 +2057,5 @@ window.addEventListener('DOMContentLoaded',function(){
 </script>
 <script>window.MK_FACE_AUTH={system:"mk-bingos",systemName:"MK Bingos",alwaysShow:false}</script>
 <script src="mk-face-auth.js" defer></script>
-<script>/* MK acesso rapido: nunca spinner infinito (timeout 2500ms).
-   Se a Central demorar, cai para cache/sessao/login-senha.
-   Trava real preservada: cache travado ou resposta tardia travado=true
-   continua mostrando Sistema travado (MA Viana nao e liberado). */
-(function(){
-var CODIGOS=["bingo-2.0", "mk-bingos"];
-function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
-function travadoCache(){
- for(var i=0;i<CODIGOS.length;i++){var c=CODIGOS[i];
-  var t=ls("mk-trava-"+c); if(t&&t.travado===true)return true;
-  try{if(localStorage.getItem(c+"-travado")==="1")return true}catch(e){}
- } return false;
-}
-function sessaoOk(){
- for(var i=0;i<CODIGOS.length;i++){var s=ls("mk-sessao-"+CODIGOS[i]);
-  if(s&&s.nome&&s.exp&&Date.now()<s.exp)return true;} return false;
-}
-function visivel(el){return el&&el.style.display!=="none"&&getComputedStyle(el).display!=="none"}
-function barra(box,texto){
- if(!box||box.querySelector(".mk-acesso-fallback"))return;
- var d=document.createElement("div");d.className="mk-acesso-fallback";
- d.style.cssText="margin-top:14px;display:flex;flex-direction:column;gap:10px;align-items:center";
- d.innerHTML="<p style='margin:0'>"+texto+"</p>"+
-  "<button type='button' class='mk-acesso-retry' style='padding:12px 22px;border-radius:10px;border:0;font-weight:700;cursor:pointer'>Tentar de novo</button>";
- box.appendChild(d);
- d.querySelector(".mk-acesso-retry").addEventListener("click",function(){location.reload()});
-}
-function fallback(){
- var gate=document.getElementById("mk-gate");
- var check=document.getElementById("mk-gate-check");
- var locked=document.getElementById("mk-gate-locked");
- var login=document.getElementById("mk-gate-login");
- if(gate&&visivel(gate)&&check&&visivel(check)){
-   if(travadoCache()){ /* trava conhecida: nao libera */
-     check.style.display="none"; if(locked)locked.style.display="";
-     barra(locked,"Se o administrador ja destravou na Central, toque em Tentar de novo.");
-     return;
-   }
-   if(sessaoOk()){gate.style.display="none";return;}
-   check.style.display="none";
-   if(login){login.style.display="";
-     barra(login,"A Central demorou para responder. Entre com login e senha (ou pelo rosto cadastrado).");
-     var u=document.getElementById("mk-gate-user"); if(u)try{u.focus()}catch(e){}
-   }else{gate.style.display="none";} /* senha interna do sistema continua valendo */
-   return;
- }
- var trava=document.getElementById("travaCentral");
- if(trava&&visivel(trava)){
-   barra(trava,"Se o administrador ja destravou na Central, toque em Tentar de novo.");
- }
-}
-setTimeout(fallback,2500);
-})();
-</script>
 </body>
 </html>
