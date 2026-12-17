@@ -2,64 +2,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>
-/* Repórter de erros — Central de Uso MK (tabela erros_mk) */
-(function(){
-  try{
-    if(window.__mkReporterErros) return;
-    window.__mkReporterErros = true;
-    var SISTEMA = "bingo-2.0";
-    var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
-    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
-    var enviados = 0;
-    var ultimos = {};
-    function loginSessao(){
-      try{
-        var s = JSON.parse(localStorage.getItem("mk-sessao-" + SISTEMA) || "null");
-        if(s && (s.login || s.nome)) return String(s.login || s.nome);
-      }catch(e){}
-      return null;
-    }
-    function enviar(mensagem, detalhe){
-      try{
-        if(enviados >= 20) return;
-        var msg = String(mensagem == null ? "" : mensagem).slice(0, 500) || "Erro sem mensagem";
-        var det = detalhe == null ? "" : String(detalhe).slice(0, 2000);
-        if(msg.indexOf("erros_mk") !== -1 || det.indexOf("erros_mk") !== -1) return;
-        var agora = Date.now();
-        if(ultimos[msg] && (agora - ultimos[msg]) < 60000) return;
-        ultimos[msg] = agora;
-        enviados++;
-        var corpo = { sistema: SISTEMA, login: loginSessao(), mensagem: msg,
-                      detalhe: det || null, pagina: String(location.href || "") };
-        fetch(SB_URL + "/rest/v1/erros_mk", {
-          method: "POST", keepalive: true,
-          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
-                     "Content-Type": "application/json", "Prefer": "return=minimal" },
-          body: JSON.stringify(corpo)
-        }).catch(function(){});
-      }catch(e){}
-    }
-    window.addEventListener("error", function(e){
-      try{
-        var msg = (e && e.message) || (e && e.error && e.error.message) || "";
-        if(!msg) return;
-        var det = (e && e.error && e.error.stack) ||
-          ((e && e.filename ? e.filename : "") + ":" + (e && e.lineno ? e.lineno : "") + ":" + (e && e.colno ? e.colno : ""));
-        enviar(msg, det);
-      }catch(err){}
-    });
-    window.addEventListener("unhandledrejection", function(e){
-      try{
-        var r = e ? e.reason : null;
-        var msg = (r && r.message) || (r == null ? "Promessa rejeitada sem motivo" : String(r));
-        enviar(msg, (r && r.stack) || "");
-      }catch(err){}
-    });
-  }catch(e){}
-})();
-</script>
-
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>MK Bingos</title>
@@ -293,6 +235,18 @@ footer b{color:#f5d76e}
 .voiceRow select{max-width:220px}
 .gameOverBanner{display:none;background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020;border-radius:16px;padding:16px;text-align:center;font-weight:900;font-size:18px;margin-bottom:12px}
 .gameOverBanner.on{display:block}
+.versionBadge{display:inline-block;background:linear-gradient(135deg,#d4af37,#f5d76e);color:#111;font-weight:900;font-size:15px;padding:6px 16px;border-radius:999px;letter-spacing:1px;box-shadow:0 6px 24px rgba(212,175,55,.45)}
+.cardChoiceBox{display:flex;gap:14px;align-items:center;justify-content:space-between;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.45);border-radius:14px;padding:12px 14px;margin-top:6px}
+.chosenCardBig{font-size:40px;font-weight:900;color:var(--accent);line-height:1.1}
+.miniPreview{display:grid;grid-template-columns:repeat(5,26px);gap:3px}
+.miniPreview span{background:#fffbe8;color:#1a0e00;border-radius:5px;text-align:center;font-size:12px;font-weight:800;padding:4px 0}
+.miniPreview span.free{background:linear-gradient(135deg,#ffd166,#ef476f)}
+.pickCard.selected{background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020;border-color:transparent}
+.groupRow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;flex-wrap:wrap}
+.groupRow.current{border-color:var(--accent);box-shadow:0 0 14px rgba(255,209,102,.25)}
+.groupRow .gcode{font-weight:900;letter-spacing:1px;color:var(--accent)}
+.groupRow .gbtns{display:flex;gap:6px;flex-wrap:wrap}
+.groupRow .gbtns button{padding:6px 10px;font-size:12px}
 #mk-dev-credit{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 #mk-dev-credit b{color:#f5d76e}
 </style>
@@ -318,7 +272,7 @@ footer b{color:#f5d76e}
 <div id="mk-gate" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>Verificando acesso...</h1>
+    <h1>MK Bingos <span style="color:#f5d76e">v4</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -329,7 +283,7 @@ footer b{color:#f5d76e}
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>Entrar no sistema</h1>
+    <h1>MK Bingos v4 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -356,30 +310,50 @@ footer b{color:#f5d76e}
       <img class="mklogo" src="icon-192.png" alt="MK Bingos" style="width:56px;height:56px;border-radius:14px">
       <h1 style="font-size:26px">MK Bingos</h1>
     </div>
-    <p class="sub" style="text-align:center;margin-bottom:22px">Um celular é o orador e sorteia as bolas. Os outros entram só com a cartela — tudo ligado em tempo real.</p>
+    <div style="text-align:center;margin-bottom:12px"><span class="versionBadge">v4 · ATUALIZAÇÃO NOVA</span></div>
+    <p class="sub" style="text-align:center;margin-bottom:22px">Agora você <b>escolhe ou gera sua cartela antes</b>, coloca o código do grupo e já entra com ela. O orador consegue gerar <b>vários grupos</b>.</p>
     <div class="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
-        <p>Quem comanda o bingo: cria a sala, sorteia as bolas, controla o jogo e vê os jogadores.</p>
+        <p>Quem comanda o bingo: gera o grupo (pode gerar vários), sorteia as bolas, controla o jogo e vê os jogadores.</p>
       </button>
       <button class="roleCard" id="chooseUser">
         <div class="icon">🎟</div><h3>Entrar com a CARTELA</h3>
-        <p>Jogador: cadastra o nome, entra na sala e a cartela é sorteada automaticamente para você.</p>
+        <p>Jogador: escolha sua cartela ou toque em selecionar automático para gerar, depois coloque o código do grupo e entre já com ela.</p>
       </button>
     </div>
 
     <div class="joinForm" id="joinForm">
-      <h3 style="text-align:center">🎟 Entrar com a cartela</h3>
-      <label for="playerName">Seu nome</label>
+      <h3 style="text-align:center">🎟 Entrar com a cartela <span style="color:#ffd166">· v4</span></h3>
+      <p id="returnInfo" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.5);color:#a8f0d8;font-size:14px;line-height:1.45"></p>
+      <label for="playerName">1) Seu nome</label>
       <input type="text" id="playerName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
-      <label for="roomCode">Código da sala</label>
+      <label>2) Escolha a sua cartela</label>
+      <div class="cardChoiceBox">
+        <div><div class="sub">Sua cartela selecionada</div><div class="chosenCardBig" id="chosenCardBig">#--</div></div>
+        <div class="miniPreview" id="chosenCardPreview"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="gold" id="btnAutoCard" type="button" style="flex:1">🎲 Selecionar automático — gerar cartela</button>
+        <button class="ghost" id="btnPickCard" type="button">Escolher número</button>
+      </div>
+      <div class="pickGrid" id="joinPickGrid" style="display:none;margin-top:10px"></div>
+      <p class="sub" id="cardChoiceMsg" style="margin-top:8px;color:#a8f0d8"></p>
+      <label for="roomCode">3) Código do grupo do bingo</label>
       <input type="text" id="roomCode" placeholder="Ex.: BINGO-4821" maxlength="12" autocomplete="off" autocapitalize="characters">
-      <p class="sub" style="margin-top:8px">Sua cartela é sorteada automaticamente e não se repete na sala — quantos jogadores vierem, cabem.</p>
+      <p class="sub" style="margin-top:8px">Você já entra no grupo com a cartela selecionada acima. Se sair, pode voltar com a mesma cartela no mesmo grupo — ou gerar outra cartela, se quiser.</p>
       <div class="err" id="joinErr"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="gold" id="btnJoin" style="flex:1">Sortear minha cartela e entrar</button>
+        <button class="gold" id="btnJoin" style="flex:1">Entrar no grupo com minha cartela</button>
         <button class="ghost" id="btnJoinBack">Voltar</button>
       </div>
+    </div>
+
+    <div id="entryGroups" style="margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px">
+      <strong>👥 Grupos gerados neste aparelho</strong>
+      <p class="sub" style="margin-top:4px">O sistema gera vários grupos: cada código é um grupo separado para a galera entrar.</p>
+      <div id="entryGroupsList"><div class="sub" style="margin-top:8px">Nenhum grupo gerado ainda neste aparelho.</div></div>
+      <button class="gold" id="btnNewGroupEntry" type="button" style="margin-top:12px;width:100%">➕ Gerar um grupo novo (orador)</button>
     </div>
 
     <div style="text-align:center;margin-top:18px">
@@ -402,7 +376,7 @@ footer b{color:#f5d76e}
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v4</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -412,8 +386,10 @@ footer b{color:#f5d76e}
         <button id="btnReset" class="ghost">↻ Reiniciar</button>
       </div>
       <button id="btnVoice" class="ghost" title="Liga/desliga o locutor">🔊 Locutor: on</button>
+      <button id="btnSwapCard" class="ghost" title="Gera outra cartela para você, no mesmo grupo">🎟 Gerar outra cartela</button>
+      <button id="btnSwapRoom" class="ghost" title="Orador: gera um grupo novo. Jogador: troca de grupo mantendo a cartela">➕ Gerar novo grupo</button>
       <button id="switchRole" class="ghost">↔ Trocar papel</button>
-      <button id="btnLeaveRoom" class="ghost" style="display:none">Sair da sala</button>
+      <button id="btnLeaveRoom" class="ghost" style="display:none">Sair do grupo</button>
     </div>
   </header>
 
@@ -428,7 +404,7 @@ footer b{color:#f5d76e}
   <aside class="right">
     <section class="panel" id="roomPanel" style="display:none">
       <div class="roomBox">
-        <div class="sub2">Código da sala — passe para os jogadores</div>
+        <div class="sub2">Código do grupo — passe para os jogadores</div>
         <div class="code" id="roomCodeBig">—</div>
         <div id="localRoomWarn" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,180,0,.15);border:1px solid rgba(255,180,0,.55);color:#ffd166;font-size:14px;line-height:1.45">⚠️ <b>Modo local: sem internet, os jogadores não conseguem entrar nesta sala.</b> Assim que a internet voltar, a sala é criada automaticamente com este mesmo código e este aviso some.</div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
@@ -436,7 +412,12 @@ footer b{color:#f5d76e}
           <button class="ghost" id="btnShareLink" style="padding:8px 14px">🔗 Copiar link da sala</button>
         </div>
       </div>
-      <div style="margin-top:14px"><strong>Jogadores na sala (<span id="playerCount">0</span>)</strong>
+      <div id="groupsBox" style="margin-top:14px">
+        <strong>👥 Grupos gerados neste aparelho</strong>
+        <div id="groupsList"><div class="sub" style="margin-top:8px">Nenhum grupo ainda.</div></div>
+        <button class="gold" id="btnNewGroup" type="button" style="margin-top:10px;width:100%">➕ Gerar outro grupo</button>
+      </div>
+      <div style="margin-top:14px"><strong>Jogadores no grupo (<span id="playerCount">0</span>)</strong>
         <div class="playersList" id="playersList"><div class="sub">Ninguém entrou ainda. Passe o código da sala.</div></div>
       </div>
     </section>
@@ -771,6 +752,8 @@ function sbDelete(path){
 const state={
   role:localStorage.getItem('bingo.role')||null,
   userCardId:+localStorage.getItem('bingo.userCard')||null,
+  chosenCardId:+localStorage.getItem('bingo.cardChoice')||+localStorage.getItem('bingo.userCard')||null,
+  lastGroup:localStorage.getItem('bingo.lastGroup')||'',
   playerName:localStorage.getItem('bingo.playerName')||'',
   roomId:localStorage.getItem('bingo.room')||'',
   drawn:[],available:shuffleAll(),spinning:false,autoTimer:null,
@@ -895,6 +878,114 @@ window.addEventListener('resize',function(){/* o raio é lido a cada quadro */})
 function showRoleScreen(){$('#roleScreen').classList.add('on');$('#app').style.display='none'}
 function hideRoleScreen(){$('#roleScreen').classList.remove('on');$('#app').style.display='grid'}
 
+/* ---------- v4: escolha da cartela + vários grupos ---------- */
+function fmtCard(id){return '#'+String(id||0).padStart(2,'0')}
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function loadGroups(){try{var v=JSON.parse(localStorage.getItem('bingo.groups'));return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveGroups(list){try{localStorage.setItem('bingo.groups',JSON.stringify(list.slice(0,20)))}catch(e){}}
+function addGroup(code,tipo){
+  code=normalizeRoomCode(code);if(!code)return;
+  var list=loadGroups().filter(function(g){return g.code!==code});
+  list.unshift({code:code,tipo:tipo||'',ts:Date.now()});
+  saveGroups(list);renderGroups();
+}
+function renderGroups(){
+  var list=loadGroups();
+  var atual=state.room?state.room.id:'';
+  [['entryGroupsList',true],['groupsList',false]].forEach(function(par){
+    var el=document.getElementById(par[0]);if(!el)return;
+    if(!list.length){el.innerHTML='<div class="sub" style="margin-top:8px">Nenhum grupo gerado ainda neste aparelho.</div>';return}
+    el.innerHTML=list.map(function(g){
+      var cur=g.code===atual;
+      var btns='';
+      if(par[1]){
+        btns='<button class="ghost" data-group-orador="'+escHtml(g.code)+'">🎱 Orador</button>'
+            +'<button class="ghost" data-group-jogador="'+escHtml(g.code)+'">🎟 Jogador</button>';
+      }else if(cur){
+        btns='<span class="sub" style="color:#ffd166;font-weight:800">grupo atual</span>';
+      }else{
+        btns='<button class="ghost" data-group-enter="'+escHtml(g.code)+'">Entrar</button>';
+      }
+      btns+='<button class="ghost" data-group-copy="'+escHtml(g.code)+'">📋 Copiar</button>';
+      return '<div class="groupRow'+(cur?' current':'')+'"><div><span class="gcode">'+escHtml(g.code)+'</span>'
+        +(g.tipo?' <span class="sub">('+escHtml(g.tipo)+')</span>':'')+'</div><div class="gbtns">'+btns+'</div></div>';
+    }).join('');
+    el.querySelectorAll('[data-group-copy]').forEach(function(b){b.onclick=function(){
+      var code=b.getAttribute('data-group-copy');
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).catch(function(){});
+      b.textContent='✅ Copiado!';setTimeout(function(){b.textContent='📋 Copiar'},1500);
+    }});
+    el.querySelectorAll('[data-group-orador]').forEach(function(b){b.onclick=function(){entrarGrupoComoOrador(b.getAttribute('data-group-orador'))}});
+    el.querySelectorAll('[data-group-jogador]').forEach(function(b){b.onclick=function(){
+      var code=b.getAttribute('data-group-jogador');
+      $('#joinForm').classList.add('on');
+      var rc=$('#roomCode');if(rc)rc.value=code;
+      garantirCartelaSelecionada();
+      atualizarInfoRetorno();
+      var jf=$('#joinForm');if(jf)jf.scrollIntoView({behavior:'smooth',block:'center'});
+    }});
+    el.querySelectorAll('[data-group-enter]').forEach(function(b){b.onclick=function(){
+      var code=b.getAttribute('data-group-enter');
+      if(state.role==='globo')entrarGrupoComoOrador(code);
+      else leaveRoom({openJoin:true,code:code});
+    }});
+  });
+}
+function atualizarBotaoEntrar(){
+  var btn=$('#btnJoin');if(!btn||btn.disabled)return;
+  btn.textContent=state.chosenCardId?('Entrar no grupo com a cartela '+fmtCard(state.chosenCardId)):'Entrar no grupo com minha cartela';
+}
+function setChosenCard(id,msg){
+  id=+id;if(!id||id<1||id>50)return;
+  state.chosenCardId=id;
+  try{localStorage.setItem('bingo.cardChoice',id)}catch(e){}
+  var big=$('#chosenCardBig');if(big)big.textContent=fmtCard(id);
+  var prev=$('#chosenCardPreview');
+  if(prev){var card=getCard(id);prev.innerHTML=card.grid.flat().map(function(v){
+    return '<span class="'+(v==='FREE'?'free':'')+'">'+(v==='FREE'?'★':v)+'</span>'}).join('')}
+  var grid=$('#joinPickGrid');
+  if(grid)grid.querySelectorAll('.pickCard').forEach(function(b){
+    b.classList.toggle('selected',+b.getAttribute('data-card')===id)});
+  var m=$('#cardChoiceMsg');if(m)m.textContent=msg||'';
+  atualizarBotaoEntrar();
+}
+function gerarCartelaAutomatica(){
+  var antiga=state.chosenCardId;
+  var nova=sortearCartelaNova(antiga);
+  /* gerar outra limpa o histórico/marcações da cartela anterior neste aparelho */
+  if(antiga&&state.marks[antiga]){delete state.marks[antiga];saveMarks()}
+  setChosenCard(nova,'🎲 Cartela '+fmtCard(nova)+' gerada no automático. Agora coloque o código do grupo e entre já com ela.');
+  track('gerou_cartela_automatico');
+  return nova;
+}
+function garantirCartelaSelecionada(){
+  if(state.chosenCardId){setChosenCard(state.chosenCardId);return state.chosenCardId}
+  return gerarCartelaAutomatica();
+}
+function buildJoinPickGrid(){
+  var el=$('#joinPickGrid');if(!el)return;el.innerHTML='';
+  CARDS.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='pickCard';
+    b.setAttribute('data-card',c.id);b.textContent=fmtCard(c.id);
+    b.onclick=function(){
+      if(state.chosenCardId&&state.chosenCardId!==c.id&&state.marks[state.chosenCardId]){
+        delete state.marks[state.chosenCardId];saveMarks();
+      }
+      setChosenCard(c.id,'🎟 Cartela '+fmtCard(c.id)+' escolhida. Agora coloque o código do grupo e entre já com ela.');
+    };
+    el.appendChild(b);
+  });
+}
+function cloneMarks(){var o={};for(var k in state.marks)o[k]=new Set(state.marks[k]);return o}
+function atualizarInfoRetorno(){
+  var el=$('#returnInfo');if(!el)return;
+  if(state.lastGroup&&state.chosenCardId){
+    el.style.display='block';
+    el.innerHTML='Você saiu do grupo <b>'+escHtml(state.lastGroup)+'</b> com a cartela <b>'+fmtCard(state.chosenCardId)+'</b>. '
+      +'Pode entrar de novo no <b>mesmo grupo com a mesma cartela</b> — ou tocar em <b>gerar cartela</b> para pegar outra, se quiser.';
+  }else{el.style.display='none';el.innerHTML=''}
+}
+
 function applyRole(){
   var isGlobo=state.role==='globo';
   var inRoom=!!state.room;
@@ -911,6 +1002,11 @@ function applyRole(){
   $('#cardSelectorPanel').style.display=(isGlobo&&!inRoom)?'block':'none';
   $('#roomPanel').style.display=inRoom?'block':'none';
   $('#btnLeaveRoom').style.display=inRoom?'':'none';
+  var bSwapCard=$('#btnSwapCard'),bSwapRoom=$('#btnSwapRoom'),bNewGroup=$('#btnNewGroup');
+  if(bSwapCard)bSwapCard.style.display=isGlobo?'none':'';
+  if(bSwapRoom)bSwapRoom.textContent=isGlobo?'➕ Gerar novo grupo':'🔄 Trocar de grupo';
+  if(bNewGroup)bNewGroup.style.display=isGlobo?'':'none';
+  renderGroups();
   if(!isGlobo){state.selectedCardIds=state.userCardId?[state.userCardId]:[]}
   else if(inRoom){state.selectedCardIds=state.players.map(function(p){return p.card_id})}
   else{try{var v=JSON.parse(localStorage.getItem('bingo.sel'));state.selectedCardIds=Array.isArray(v)?v:[]}catch{state.selectedCardIds=[]}}
@@ -1175,9 +1271,9 @@ function createRoom(attempt){
       throw e;
     });
 }
-function enterAsOrador(){
+function enterAsOrador(forceNew){
   var btn=$('#chooseGlobo');if(btn){btn.disabled=true;btn.style.opacity=.6}
-  var savedRoom=normalizeRoomCode(state.roomId);
+  var savedRoom=forceNew?'':normalizeRoomCode(state.roomId);
   var go=function(code,local){
     state.room={id:code,mode:'orador',playerName:'',playerCardId:null};
     state.role='globo';
@@ -1185,6 +1281,7 @@ function enterAsOrador(){
     localStorage.setItem('bingo.room',code);
     state.roomId=code;
     $('#roomCodeBig').textContent=code;
+    addGroup(code,'orador');
     track('criou_sala');
     hideRoleScreen();applyRole();
     setLocalRoomWarn(!!local);
@@ -1206,6 +1303,61 @@ function enterAsOrador(){
     novaSala();
   }
 }
+/* Orador entra num grupo ja gerado (lista de varios grupos) */
+function entrarGrupoComoOrador(code){
+  code=normalizeRoomCode(code);if(!code)return;
+  stopPolling();setLocalRoomWarn(false);pauseAuto();
+  var marksBackup=cloneMarks();
+  doReset(false);state.marks=marksBackup;
+  var go=function(local){
+    state.room={id:code,mode:'orador',playerName:'',playerCardId:null};
+    state.role='globo';state.roomId=code;
+    localStorage.setItem('bingo.role','globo');
+    localStorage.setItem('bingo.room',code);
+    $('#roomCodeBig').textContent=code;
+    addGroup(code,'orador');
+    hideRoleScreen();applyRole();
+    setLocalRoomWarn(!!local);
+    avisoTroca('👥 Você está no grupo '+code+'. Passe esse código para os jogadores entrarem com a cartela deles.');
+  };
+  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status')
+    .then(function(rows){
+      if(rows&&rows.length)go(false);
+      else upsertRoom(code).then(function(){go(false)}).catch(function(){go(true)});
+    })
+    .catch(function(){go(true)});
+}
+/* Gerar um grupo NOVO (varios grupos): o anterior continua existindo
+   no servidor e na lista, da para voltar nele quando quiser. */
+var gerandoGrupo=false;
+function gerarNovoGrupo(){
+  if(gerandoGrupo)return;
+  if(state.room&&state.role==='globo'&&!confirm('Gerar um grupo novo?\nO grupo atual ('+state.room.id+') continua na lista e você pode voltar nele.'))return;
+  gerandoGrupo=true;
+  var botoes=[$('#btnSwapRoom'),$('#btnNewGroup'),$('#btnNewGroupEntry')];
+  botoes.forEach(function(b){if(b)b.disabled=true});
+  createRoom().then(function(code){return{code:code,local:false}})
+    .catch(function(){return{code:roomCodeGen(),local:true}})
+    .then(function(nova){
+      stopPolling();pauseAuto();
+      var marksBackup=cloneMarks();
+      doReset(false);state.marks=marksBackup;
+      state.room={id:nova.code,mode:'orador',playerName:'',playerCardId:null};
+      state.role='globo';state.roomId=nova.code;
+      localStorage.setItem('bingo.role','globo');
+      localStorage.setItem('bingo.room',nova.code);
+      $('#roomCodeBig').textContent=nova.code;
+      addGroup(nova.code,'orador');
+      hideRoleScreen();applyRole();
+      setLocalRoomWarn(!!nova.local);
+      avisoTroca('➕ Grupo novo '+nova.code+' gerado — passe esse código para a galera entrar. Os outros grupos continuam na lista.');
+      track('gerou_grupo');
+    })
+    .then(function(){
+      gerandoGrupo=false;
+      botoes.forEach(function(b){if(b)b.disabled=false});
+    });
+}
 function assignCard(code,usedIds){
   var used={};usedIds.forEach(function(x){used[x]=true});
   var free=[];for(var i=1;i<=50;i++)if(!used[i])free.push(i);
@@ -1221,56 +1373,73 @@ function joinRoom(code,nome){
   nome=(nome||'').trim();
   var errEl=$('#joinErr');
   if(nome.length<2){errEl.textContent='Digite seu nome (ao menos 2 letras).';return}
-  if(!code){errEl.textContent='Digite o código da sala.';return}
-  var btn=$('#btnJoin');btn.disabled=true;btn.textContent='Entrando...';
+  if(!code){errEl.textContent='Coloque o código do grupo do bingo.';return}
+  /* a cartela ja foi escolhida/gerada ANTES: entra com essa mesma */
+  var escolhida=garantirCartelaSelecionada();
+  var btn=$('#btnJoin');btn.disabled=true;btn.textContent='Entrando com a cartela '+fmtCard(escolhida)+'...';
   errEl.textContent='';
+  var restaurarBtn=function(){btn.disabled=false;atualizarBotaoEntrar()};
   sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status,winner_name,win_mode,speed')
     .then(function(rows){
-      if(!rows||!rows.length)throw new Error('sala-nao-encontrada');
+      if(!rows||!rows.length)throw new Error('grupo-nao-encontrado');
       var room=rows[0];
-      if(room.status==='encerrado')throw new Error('sala-encerrada:'+(room.winner_name||''));
+      if(room.status==='encerrado')throw new Error('grupo-encerrado:'+(room.winner_name||''));
       state.winMode=room.win_mode||'full';state.speed=room.speed||3500;
       var ms=$('#mode');if(ms)ms.value=state.winMode;
       var sp=$('#speed');if(sp)sp.value=String(state.speed);
       return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=card_id,nome,marks');
     })
     .then(function(players){
-      var used=(players||[]).map(function(p){return p.card_id});
-      var saved=+localStorage.getItem('bingo.card.'+code)||0;
-      var candidates=[];
-      if(saved&&used.indexOf(saved)===-1)candidates.push(saved);
-      candidates=candidates.concat(assignCard(code,used));
-      var tryNext=function(idx){
-        if(idx>=candidates.length)throw new Error('sem-cartela');
-        var cid=candidates[idx];
-        var now=new Date().toISOString();
-        return sbPost('bingo_players',{id:code+':'+cid,room_id:code,nome:nome,card_id:cid,marks:[],created_at:now,updated_at:now},'return=representation')
-          .then(function(){return cid})
-          .catch(function(){return tryNext(idx+1)});
-      };
-      return tryNext(0);
+      var existente=(players||[]).filter(function(x){return x.card_id===escolhida})[0];
+      if(existente){
+        var mesmoNome=(existente.nome||'').trim().toLowerCase()===nome.toLowerCase();
+        if(!mesmoNome)throw new Error('cartela-ocupada:'+escolhida);
+        /* voltou com a mesma cartela no mesmo grupo: reaproveita o lugar
+           e as marcacoes que estavam no servidor */
+        var marksServidor=existente.marks||[];
+        if(marksServidor.length){
+          state.marks[escolhida]=new Set(['FREE'].concat(marksServidor));
+          saveMarks();
+        }
+        return sbPatch('bingo_players?id=eq.'+encodeURIComponent(code+':'+escolhida),
+          {nome:nome,updated_at:new Date().toISOString()})
+          .then(function(){return escolhida})
+          .catch(function(){return escolhida});
+      }
+      var now=new Date().toISOString();
+      return sbPost('bingo_players',{id:code+':'+escolhida,room_id:code,nome:nome,card_id:escolhida,marks:[],created_at:now,updated_at:now},'return=representation')
+        .then(function(){return escolhida})
+        .catch(function(){throw new Error('cartela-ocupada:'+escolhida)});
     })
     .then(function(cid){
       state.room={id:code,mode:'jogador',playerName:nome,playerCardId:cid};
       state.role='usuario';state.userCardId=cid;state.playerName=nome;state.roomId=code;
+      state.chosenCardId=cid;state.lastGroup=code;
       localStorage.setItem('bingo.role','usuario');
       localStorage.setItem('bingo.userCard',cid);
+      localStorage.setItem('bingo.cardChoice',cid);
       localStorage.setItem('bingo.playerName',nome);
       localStorage.setItem('bingo.room',code);
+      localStorage.setItem('bingo.lastGroup',code);
       localStorage.setItem('bingo.card.'+code,cid);
       $('#roomCodeBig').textContent=code;
+      addGroup(code,'jogador');
       track('entrou_sala');
       hideRoleScreen();applyRole();
+      avisoTroca('🎟 Você entrou no grupo '+code+' com a sua cartela '+fmtCard(cid)+'.');
       if(state.autoMark){state.drawn.forEach(function(d){autoMarkAll(d.n)})}
-      btn.disabled=false;btn.textContent='Sortear minha cartela e entrar';
+      restaurarBtn();
     })
     .catch(function(e){
-      btn.disabled=false;btn.textContent='Sortear minha cartela e entrar';
+      restaurarBtn();
       var m=(e&&e.message)||'';
-      if(m.indexOf('sala-nao-encontrada')===0)errEl.textContent='Sala não encontrada. Confira o código com o orador.';
-      else if(m.indexOf('sala-encerrada')===0)errEl.textContent='Essa partida já acabou (vencedor: '+m.split(':')[1]+'). Peça ao orador para reiniciar.';
-      else if(m.indexOf('sem-cartela')===0)errEl.textContent='Não sobrou cartela livre nesta sala. Fale com o orador.';
-      else errEl.textContent='Sem internet ou erro ao entrar. Confira o código e tente de novo.';
+      if(m.indexOf('grupo-nao-encontrado')===0)errEl.textContent='Grupo não encontrado. Confira o código com o orador.';
+      else if(m.indexOf('grupo-encerrado')===0)errEl.textContent='Essa partida já acabou (vencedor: '+m.split(':')[1]+'). Peça ao orador para reiniciar ou gerar outro grupo.';
+      else if(m.indexOf('cartela-ocupada')===0){
+        errEl.textContent='A cartela '+fmtCard(escolhida)+' já está em uso nesse grupo por outra pessoa. Toque em "Selecionar automático — gerar cartela" para pegar outra, ou escolha outro número.';
+        var bAuto=$('#btnAutoCard');if(bAuto)bAuto.focus();
+      }
+      else errEl.textContent='Sem internet ou erro ao entrar. Confira o código do grupo e tente de novo.';
     });
 }
 function renderPlayers(){
@@ -1286,7 +1455,7 @@ function renderPlayers(){
     var hot=mk>=total-3;
     var row=document.createElement('div');
     row.className='playerRow'+(hot?' hot':'');
-    row.innerHTML='<div><div class="pname">'+p.nome+'</div><div class="pcard">Cartela #'+String(p.card_id).padStart(2,'0')+'</div></div><div class="pprog">'+mk+'/'+total+' marcados</div>';
+    row.innerHTML='<div><div class="pname">'+escHtml(p.nome)+'</div><div class="pcard">Cartela #'+String(p.card_id).padStart(2,'0')+'</div></div><div class="pprog">'+mk+'/'+total+' marcados</div>';
     list.appendChild(row);
   });
 }
@@ -1349,43 +1518,164 @@ function resetRoom(){
   sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(code),{status:'aguardando',winner_name:null,winner_card_id:null,winner_at:null,updated_at:now}).catch(function(){});
   doReset(true);
 }
-function leaveRoom(){
-  stopPolling();setLocalRoomWarn(false);
-  if(state.room&&state.role==='usuario'){
+/* Limpa TODO o historico de cartelas deste aparelho: marcacoes,
+   cartelas selecionadas, cartela guardada de cada sala e a cartela atual.
+   Nome do jogador e voz do locutor ficam (nao sao historico de cartela). */
+function limparHistoricoCartelas(){
+  state.marks={};state.selectedCardIds=[];state.winners=[];
+  state.players=[];state.playerMarks={};state.playerNames={};
+  state.userCardId=null;
+  try{
+    var apagar=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k==='bingo.marks'||k==='bingo.sel'||(k&&k.indexOf('bingo.card.')===0&&k!=='bingo.cardChoice'))apagar.push(k);
+    }
+    apagar.forEach(function(k){localStorage.removeItem(k)});
+  }catch(e){}
+}
+function sortearCartelaNova(excluir){
+  var cid=1+Math.floor(Math.random()*50);
+  while(cid===excluir)cid=1+Math.floor(Math.random()*50);
+  return cid;
+}
+function avisoTroca(txt){var el=$('#syncStatus');if(el)el.textContent=txt}
+/* v4 — Gerar OUTRA cartela: continua no MESMO grupo, so troca a cartela
+   (sorteia uma livre, diferente da atual, e limpa as marcacoes antigas).
+   Trocar de grupo e sair mantendo a cartela (ver leaveRoom). */
+var trocandoCartela=false;
+function gerarOutraCartelaNoGrupo(){
+  if(trocandoCartela||state.role!=='usuario')return;
+  var antiga=state.userCardId;
+  if(!confirm('Gerar outra cartela?\nVocê continua no mesmo grupo'+(state.room?(' '+state.room.id):'')+', com uma cartela nova e sem as marcações da atual.'))return;
+  trocandoCartela=true;
+  var btn=$('#btnSwapCard');if(btn)btn.disabled=true;
+  var finalizar=function(cid,local){
+    if(antiga&&state.marks[antiga])delete state.marks[antiga];
+    state.marks[cid]=new Set(['FREE']);saveMarks();
+    state.userCardId=cid;state.chosenCardId=cid;
+    localStorage.setItem('bingo.userCard',cid);
+    localStorage.setItem('bingo.cardChoice',cid);
+    if(state.room){
+      state.room.playerCardId=cid;
+      localStorage.setItem('bingo.card.'+state.room.id,cid);
+    }
+    state.winners=state.winners.filter(function(w){return w!==antiga});
+    setChosenCard(cid);
+    applyRole();
+    avisoTroca('🎟 Cartela nova '+fmtCard(cid)+' gerada'+(state.room?(' no grupo '+state.room.id):'')+(local?' (sem internet: sincroniza quando voltar).':'.'));
+    track('gerou_outra_cartela');
+    trocandoCartela=false;if(btn)btn.disabled=false;
+  };
+  if(!state.room){finalizar(sortearCartelaNova(antiga),true);return}
+  var code=state.room.id,nome=state.playerName||'Jogador';
+  sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=card_id')
+    .then(function(players){
+      var used=(players||[]).map(function(x){return x.card_id});
+      var livres=assignCard(code,used).filter(function(x){return x!==antiga});
+      if(!livres.length)throw new Error('sem-cartela-livre');
+      var cid=livres[0];
+      var now=new Date().toISOString();
+      return sbPost('bingo_players',{id:code+':'+cid,room_id:code,nome:nome,card_id:cid,marks:[],created_at:now,updated_at:now},'return=representation')
+        .then(function(){
+          if(antiga)sbDelete('bingo_players?id=eq.'+encodeURIComponent(code+':'+antiga)).catch(function(){});
+          finalizar(cid,false);
+        });
+    })
+    .catch(function(e){
+      if(e&&e.message==='sem-cartela-livre'){
+        avisoTroca('Não sobrou cartela livre nesse grupo agora.');
+        trocandoCartela=false;if(btn)btn.disabled=false;
+        return;
+      }
+      /* sem internet: gera local; a troca sincroniza na proxima entrada */
+      finalizar(sortearCartelaNova(antiga),true);
+    });
+}
+/* Sair do grupo: guarda a cartela e o codigo neste aparelho.
+   A pessoa pode voltar com a MESMA cartela no MESMO grupo,
+   ou gerar outra cartela se quiser. Nada e apagado sem ela pedir. */
+function leaveRoom(opts){
+  opts=opts||{};
+  var eraJogador=state.role==='usuario';
+  var cartelaGuardada=state.userCardId||state.chosenCardId;
+  var grupoGuardado=state.room?state.room.id:state.lastGroup;
+  stopPolling();setLocalRoomWarn(false);pauseAuto();
+  if(state.room&&eraJogador&&state.userCardId){
     sbDelete('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+state.userCardId)).catch(function(){});
   }
-  state.room=null;state.players=[];state.playerMarks={};state.playerNames={};
+  var marksBackup=cloneMarks();
+  state.room=null;state.roomId='';state.role=null;
   localStorage.removeItem('bingo.room');
+  localStorage.removeItem('bingo.role');
   doReset(false);
+  state.marks=marksBackup;saveMarks(); /* marcacoes ficam p/ voltar com a mesma */
+  state.players=[];state.playerMarks={};state.playerNames={};
+  if(cartelaGuardada){
+    state.chosenCardId=cartelaGuardada;state.userCardId=cartelaGuardada;
+    localStorage.setItem('bingo.cardChoice',cartelaGuardada);
+    localStorage.setItem('bingo.userCard',cartelaGuardada);
+    setChosenCard(cartelaGuardada);
+  }
+  if(grupoGuardado){
+    state.lastGroup=grupoGuardado;
+    localStorage.setItem('bingo.lastGroup',grupoGuardado);
+    addGroup(grupoGuardado,eraJogador?'jogador':'orador');
+  }
+  var pn=$('#playerName');if(pn&&state.playerName)pn.value=state.playerName;
+  var rc=$('#roomCode');if(rc)rc.value=(opts.code!==undefined?opts.code:(grupoGuardado||''));
+  atualizarInfoRetorno();
+  renderGroups();
   showRoleScreen();
+  if(opts.openJoin!==false&&eraJogador){
+    $('#joinForm').classList.add('on');
+    garantirCartelaSelecionada();
+    atualizarInfoRetorno();
+  }
 }
-
 /* ---------- Tela inicial / eventos ---------- */
 function buildCardPicker(){var el=$('#cardPickerGrid');el.innerHTML='';
   CARDS.forEach(function(c){var b=document.createElement('button');b.className='pickCard';b.textContent='#'+String(c.id).padStart(2,'0');
-    b.onclick=function(){state.userCardId=c.id;state.role='usuario';state.room=null;
+    b.onclick=function(){state.userCardId=c.id;state.role='usuario';state.room=null;setChosenCard(c.id);
       localStorage.setItem('bingo.role','usuario');localStorage.setItem('bingo.userCard',c.id);
       localStorage.removeItem('bingo.room');hideRoleScreen();applyRole()};el.appendChild(b)})}
 
 window.addEventListener('DOMContentLoaded',function(){
   buildCardPicker();
+  buildJoinPickGrid();
   fillVoiceSelect();
   var params=new URLSearchParams(location.search);
   var salaParam=params.get('sala')||'';
-  if(salaParam){var rc=$('#roomCode');if(rc)rc.value=salaParam.toUpperCase();$('#joinForm').classList.add('on')}
+  if(salaParam){var rc=$('#roomCode');if(rc)rc.value=normalizeRoomCode(salaParam);$('#joinForm').classList.add('on')}
   var savedName=state.playerName;if(savedName){var pn=$('#playerName');if(pn)pn.value=savedName}
-  if(state.roomId&&!salaParam){var rc2=$('#roomCode');if(rc2)rc2.value=state.roomId}
+  if(!salaParam){var rc2=$('#roomCode');if(rc2)rc2.value=state.roomId||state.lastGroup||''}
+  garantirCartelaSelecionada(); /* ja abre com uma cartela gerada/selecionada visivel */
+  atualizarInfoRetorno();
+  renderGroups();
 
-  $('#chooseGlobo').onclick=function(){enterAsOrador()};
-  $('#chooseUser').onclick=function(){$('#joinForm').classList.add('on');$('#cardPicker').classList.remove('on')};
+  $('#chooseGlobo').onclick=function(){enterAsOrador(false)};
+  $('#btnNewGroupEntry').onclick=function(){gerarNovoGrupo()};
+  $('#btnNewGroup').onclick=function(){gerarNovoGrupo()};
+  $('#chooseUser').onclick=function(){$('#joinForm').classList.add('on');$('#cardPicker').classList.remove('on');garantirCartelaSelecionada();atualizarInfoRetorno()};
+  $('#btnAutoCard').onclick=function(){gerarCartelaAutomatica();var e=$('#joinErr');if(e)e.textContent=''};
+  $('#btnPickCard').onclick=function(){
+    var g=$('#joinPickGrid');var abrir=g.style.display==='none';
+    g.style.display=abrir?'grid':'none';
+    $('#btnPickCard').textContent=abrir?'Fechar números':'Escolher número';
+  };
   $('#btnJoinBack').onclick=function(){$('#joinForm').classList.remove('on')};
   $('#btnJoin').onclick=function(){joinRoom($('#roomCode').value,$('#playerName').value)};
   $('#roomCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#btnLocal').onclick=function(){$('#cardPicker').classList.add('on')};
   $('#backRole').onclick=function(){$('#cardPicker').classList.remove('on')};
-  $('#switchRole').onclick=function(){stopPolling();setLocalRoomWarn(false);pauseAuto();localStorage.removeItem('bingo.role');state.role=null;state.room=null;doReset(false);showRoleScreen()};
-  $('#btnLeaveRoom').onclick=function(){leaveRoom()};
+  $('#btnSwapCard').onclick=function(){gerarOutraCartelaNoGrupo()};
+  $('#btnSwapRoom').onclick=function(){
+    if(state.role==='globo')gerarNovoGrupo();
+    else leaveRoom({openJoin:true,code:''}); /* trocar de grupo mantendo a cartela */
+  };
+  $('#switchRole').onclick=function(){leaveRoom({openJoin:false})};
+  $('#btnLeaveRoom').onclick=function(){leaveRoom({openJoin:true})};
   $('#btnDraw').onclick=function(){if(!state.spinning)drawNext()};
   $('#btnAuto').onclick=function(){toggleAuto()};
   $('#btnReset').onclick=function(){if(state.room&&state.role==='globo'){resetRoom()}else{doReset(true)}};
@@ -1449,7 +1739,19 @@ window.addEventListener('DOMContentLoaded',function(){
     }else{hideRoleScreen();applyRole()}
   }else{showRoleScreen()}
   var h=location.hostname;var isPreview=h.startsWith('id-preview--')||h.startsWith('preview--')||h.endsWith('.lovableproject.com')||h.endsWith('.lovableproject-dev.com')||h.endsWith('.beta.lovable.dev')||window.top!==window.self;
-  if('serviceWorker'in navigator){if(isPreview){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}else{navigator.serviceWorker.register('sw.js').catch(function(){})}}
+  if('serviceWorker'in navigator){
+    if(isPreview){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+    else{
+      var tinhaControle=!!navigator.serviceWorker.controller;
+      var recarregou=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(tinhaControle&&!recarregou){recarregou=true;location.reload()}
+      });
+      navigator.serviceWorker.register('sw.js')
+        .then(function(reg){try{reg.update()}catch(e){}})
+        .catch(function(){});
+    }
+  }
 });
 </script>
 </body>

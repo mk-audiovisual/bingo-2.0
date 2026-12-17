@@ -1,5 +1,7 @@
-/* MK Bingos — service worker */
-var CACHE = "mk-bingos-v3";
+/* MK Bingos — service worker v4
+   Rede primeiro para a pagina (atualizacao aparece na hora);
+   cache so como reserva offline. */
+var CACHE = "mk-bingos-v4";
 var ASSETS = [
   "./",
   "./index.html",
@@ -21,10 +23,27 @@ self.addEventListener("activate", function(e){
 });
 self.addEventListener("fetch", function(e){
   if(e.request.method !== "GET") return;
+  var url = new URL(e.request.url);
+  if(url.origin !== self.location.origin) return;
+  var ehPagina = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
+  if(ehPagina){
+    e.respondWith(
+      fetch(e.request).then(function(res){
+        if(res && res.ok){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put("./index.html", copy); }).catch(function(){});
+        }
+        return res;
+      }).catch(function(){
+        return caches.match("./index.html", {ignoreSearch: true});
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, {ignoreSearch: true}).then(function(hit){
       var net = fetch(e.request).then(function(res){
-        if(res && res.ok && new URL(e.request.url).origin === self.location.origin){
+        if(res && res.ok){
           var copy = res.clone();
           caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
         }
