@@ -558,7 +558,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v19</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v20</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -569,7 +569,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v19 — Entrar no sistema</h1>
+    <h1>MK Bingos v20 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -597,7 +597,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v19</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v20</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -605,6 +605,12 @@ try{obs=new MutationObserver(function(){tentar()});
       <button class="roleCard" id="chooseUser">
         <div class="icon">🎟</div><h3>Entrar com a CARTELA</h3>
       </button>
+    </div>
+
+    <div id="meusGruposBox" style="display:none;margin-top:16px;text-align:left">
+      <strong>↩ Meus grupos — toque pra voltar</strong>
+      <p class="sub" style="margin:6px 0 2px">Saiu do grupo? Ele continua existindo. Volte como orador ou com a sua cartela, do jeito que estava.</p>
+      <div id="meusGruposList"></div>
     </div>
 
     <div class="joinForm" id="joinForm">
@@ -641,6 +647,15 @@ try{obs=new MutationObserver(function(){tentar()});
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="gold" id="btnCreateGroup" type="button" style="flex:1">➕ Criar grupo e gerar código</button>
         <button class="ghost" id="btnCreateGroupBack" type="button">Voltar</button>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid rgba(212,175,55,.35);padding-top:14px">
+        <strong>↩ Já tem um grupo? Volte pra ele</strong>
+        <p class="sub" style="margin:6px 0">Coloque o código do grupo que você já criou e entre de novo como orador — bolas, jogadores e pódio continuam lá. Não precisa criar outro grupo.</p>
+        <label for="returnGroupCode">Código do seu grupo</label>
+        <input type="text" id="returnGroupCode" placeholder="Ex.: BINGO-4821" maxlength="12" autocomplete="off" autocapitalize="characters">
+        <div class="err" id="returnGroupErr"></div>
+        <button class="gold" id="btnReturnGroup" type="button" style="width:100%;margin-top:10px">↩ Voltar pro meu grupo como orador</button>
+        <div id="meusGruposListOrador" style="margin-top:6px"></div>
       </div>
     </div>
 
@@ -683,7 +698,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v19</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v20</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -1669,21 +1684,25 @@ function mostrarTelaInicialLimpa(){
   var jf=$('#joinForm');if(jf)jf.classList.remove('on');
   var cg=$('#createGroupForm');if(cg)cg.classList.remove('on');
   var rg=$('#roleGrid');if(rg)rg.style.display='';
+  renderGroups();
   var ex=$('#entryExtras');if(ex)ex.style.display='flex';
   var oa=$('#ownerArea');if(oa)oa.style.display='none';
   var cp=$('#cardPicker');if(cp)cp.classList.remove('on');
 }
 function abrirCriarGrupo(){
   var rg=$('#roleGrid');if(rg)rg.style.display='none';
+  var mg=$('#meusGruposBox');if(mg)mg.style.display='none';
   var ex=$('#entryExtras');if(ex)ex.style.display='none';
   var oa=$('#ownerArea');if(oa)oa.style.display='none';
   var jf=$('#joinForm');if(jf)jf.classList.remove('on');
   var cg=$('#createGroupForm');if(cg)cg.classList.add('on');
+  renderGroups();
   var gn=$('#groupName');if(gn){gn.value=state.groupName||'';setTimeout(function(){gn.focus()},50);}
   var rs=$('#roleScreen');if(rs)rs.scrollTop=0;
 }
 function abrirEntradaCartela(){
   var rg=$('#roleGrid');if(rg)rg.style.display='none';
+  var mg=$('#meusGruposBox');if(mg)mg.style.display='none';
   var ex=$('#entryExtras');if(ex)ex.style.display='none';
   var cg=$('#createGroupForm');if(cg)cg.classList.remove('on');
   var oa=$('#ownerArea');if(oa)oa.style.display='none';
@@ -1700,13 +1719,77 @@ function fmtCard(id){return '#'+String(id||0).padStart(2,'0')}
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function loadGroups(){try{var v=JSON.parse(localStorage.getItem('bingo.groups'));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function saveGroups(list){try{localStorage.setItem('bingo.groups',JSON.stringify(list.slice(0,20)))}catch(e){}}
-function addGroup(code,tipo){
+function addGroup(code,tipo,nome){
   code=normalizeRoomCode(code);if(!code)return;
+  var anterior=loadGroups().filter(function(g){return g.code===code})[0]||{};
   var list=loadGroups().filter(function(g){return g.code!==code});
-  list.unshift({code:code,tipo:tipo||'',ts:Date.now()});
+  list.unshift({code:code,tipo:tipo||anterior.tipo||'',nome:nome||anterior.nome||'',ts:Date.now()});
   saveGroups(list);renderGroups();
 }
-function renderGroups(){/* v18: sem lista de grupos na tela — cada um cria o seu grupo e passa o código */}
+/* v20: "Meus grupos" — sair NAO apaga o grupo; a lista guardada neste
+   aparelho (nome + codigo) deixa voltar com um toque, como orador ou
+   com a cartela. Esquecer so tira da lista deste aparelho, nao apaga
+   nada no servidor. */
+function linhaMeuGrupo(g){
+  var nome=g.nome?('Grupo '+escHtml(g.nome)+' · '):'';
+  var papel=g.tipo==='orador'?'orador':(g.tipo==='jogador'?'jogador':'');
+  var quando=g.ts?new Date(g.ts).toLocaleString('pt-BR'):'';
+  return '<div class="groupRow"><div><span class="gcode">'+escHtml(g.code)+'</span> '
+    +'<span class="sub">'+nome+(papel?papel+' · ':'')+quando+'</span></div>'
+    +'<div class="gbtns">'
+    +'<button class="gold" type="button" data-voltar-orador="'+escHtml(g.code)+'">🎱 Voltar como orador</button>'
+    +'<button class="ghost" type="button" data-voltar-cartela="'+escHtml(g.code)+'">🎟 Voltar com cartela</button>'
+    +'<button class="ghost" type="button" data-esquecer-grupo="'+escHtml(g.code)+'" title="Só tira da lista deste aparelho; o grupo continua no servidor">✕</button>'
+    +'</div></div>';
+}
+function ligarBotoesMeusGrupos(el){
+  if(!el)return;
+  el.querySelectorAll('[data-voltar-orador]').forEach(function(b){
+    b.onclick=function(){entrarGrupoComoOrador(b.getAttribute('data-voltar-orador'))};
+  });
+  el.querySelectorAll('[data-voltar-cartela]').forEach(function(b){
+    b.onclick=function(){voltarComCartela(b.getAttribute('data-voltar-cartela'))};
+  });
+  el.querySelectorAll('[data-esquecer-grupo]').forEach(function(b){
+    b.onclick=function(){
+      var code=b.getAttribute('data-esquecer-grupo');
+      saveGroups(loadGroups().filter(function(g){return g.code!==code}));
+      renderGroups();
+    };
+  });
+}
+function renderGroups(){
+  var list=loadGroups();
+  var box=document.querySelector('#meusGruposBox');
+  var el=document.querySelector('#meusGruposList');
+  if(box&&el){
+    var naInicial=!document.querySelector('#createGroupForm.on')&&!document.querySelector('#joinForm.on');
+    box.style.display=(list.length&&naInicial)?'block':'none';
+    el.innerHTML=list.map(linhaMeuGrupo).join('');
+    ligarBotoesMeusGrupos(el);
+  }
+  var elO=document.querySelector('#meusGruposListOrador');
+  if(elO){
+    elO.innerHTML=list.length?('<p class="sub" style="margin:10px 0 2px">Ou toque num grupo seu:</p>'+list.map(linhaMeuGrupo).join('')):'';
+    ligarBotoesMeusGrupos(elO);
+  }
+}
+/* Jogador voltando: preenche codigo, nome e a cartela guardada DAQUELE
+   grupo, e entra direto se ja tiver nome; senao abre o formulario. */
+function voltarComCartela(code){
+  code=normalizeRoomCode(code);if(!code)return;
+  var rc=$('#roomCode');if(rc)rc.value=code;
+  var guardada=0;try{guardada=+localStorage.getItem('bingo.card.'+code)||0}catch(e){}
+  if(guardada)setChosenCard(guardada,'🎟 Sua cartela '+fmtCard(guardada)+' deste grupo foi recuperada.');
+  var pn=$('#playerName');if(pn&&state.playerName)pn.value=state.playerName;
+  state.lastGroup=code;try{localStorage.setItem('bingo.lastGroup',code)}catch(e){}
+  atualizarInfoRetorno();
+  abrirEntradaCartela(); /* erro de entrada fica visivel no formulario */
+  var rc2=$('#roomCode');if(rc2)rc2.value=code;
+  var pn2=$('#playerName');if(pn2&&state.playerName)pn2.value=state.playerName;
+  if(guardada)setChosenCard(guardada,'🎟 Sua cartela '+fmtCard(guardada)+' deste grupo foi recuperada.');
+  if(state.playerName&&state.playerName.trim().length>=2)joinRoom(code,state.playerName);
+}
 function atualizarBotaoEntrar(){
   var btn=$('#btnJoin');if(!btn||btn.disabled)return;
   btn.textContent=state.chosenCardId?('Entrar no grupo com a cartela '+fmtCard(state.chosenCardId)):'Entrar no grupo com minha cartela';
@@ -2421,7 +2504,7 @@ function enterAsOrador(forceNew){
     localStorage.setItem('bingo.room',code);
     state.roomId=code;
     $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
-    addGroup(code,'orador');
+    addGroup(code,'orador',state.groupName||'');
     track('criou_sala');
     falarInteracao('abertura-turma');
     hideRoleScreen();applyRole();
@@ -2444,29 +2527,50 @@ function enterAsOrador(forceNew){
     novaSala();
   }
 }
-/* Orador entra num grupo ja gerado (lista de varios grupos) */
+/* v20: orador VOLTA pro grupo que ja existe (Meus grupos ou codigo
+   digitado). Bolas, jogadores e podio sao recarregados pelo polling;
+   nada e zerado no servidor. Codigo que nao existe da erro claro em
+   vez de criar sala fantasma; sem internet, entra em modo local. */
 function entrarGrupoComoOrador(code){
-  code=normalizeRoomCode(code);if(!code)return;
-  stopPolling();setLocalRoomWarn(false);pauseAuto();
-  var marksBackup=cloneMarks();
-  doReset(false);state.marks=marksBackup;
+  code=normalizeRoomCode(code);
+  var err=$('#returnGroupErr');
+  if(!code){if(err)err.textContent='Coloque o código do seu grupo. Ex.: BINGO-4821';return;}
+  if(err)err.textContent='';
+  var btn=$('#btnReturnGroup');if(btn){btn.disabled=true;btn.textContent='Voltando pro grupo '+code+'...';}
+  var liberar=function(){if(btn){btn.disabled=false;btn.textContent='↩ Voltar pro meu grupo como orador';}};
   var go=function(local){
+    stopPolling();pauseAuto();
+    var marksBackup=cloneMarks();
+    doReset(false);state.marks=marksBackup;state.podioBaseline=false;
     state.room={id:code,mode:'orador',playerName:'',playerCardId:null};
-    state.role='globo';state.roomId=code;
+    state.role='globo';state.roomId=code;state.lastGroup=code;
     localStorage.setItem('bingo.role','globo');
     localStorage.setItem('bingo.room',code);
+    localStorage.setItem('bingo.lastGroup',code);
     $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
-    addGroup(code,'orador');
+    addGroup(code,'orador',state.groupName||'');
     hideRoleScreen();applyRole();
     setLocalRoomWarn(!!local);
-    avisoTroca('👥 Você está no grupo '+code+'. Passe esse código para os jogadores entrarem com a cartela deles.');
+    avisoTroca('↩ Você voltou pro grupo '+code+' como orador. Bolas, jogadores e pódio do jeito que estavam.');
+    liberar();
   };
-  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status')
+  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status,win_mode,speed,created_by')
     .then(function(rows){
-      if(rows&&rows.length)go(false);
-      else upsertRoom(code).then(function(){go(false)}).catch(function(){go(true)});
+      if(!rows||!rows.length){
+        liberar();
+        if(err)err.textContent='Grupo '+code+' não encontrado. Confira o código — ou crie um grupo novo aqui em cima.';
+        else alert('Grupo '+code+' não encontrado. Confira o código.');
+        return;
+      }
+      var r=rows[0];
+      if(r.created_by&&r.created_by!=='orador'){state.groupName=r.created_by;try{localStorage.setItem('bingo.groupName',state.groupName)}catch(e){}}
+      if(r.win_mode)state.winMode=r.win_mode;
+      if(r.speed)state.speed=r.speed;
+      var ms=$('#mode');if(ms)ms.value=state.winMode;
+      var sp=$('#speed');if(sp)sp.value=String(state.speed);
+      go(false);
     })
-    .catch(function(){go(true)});
+    .catch(function(){go(true)}); /* sem internet: modo local, sincroniza ao voltar */
 }
 /* Gerar um grupo NOVO (varios grupos): o anterior continua existindo
    no servidor e na lista, da para voltar nele quando quiser. */
@@ -2493,7 +2597,7 @@ function gerarNovoGrupo(){
       localStorage.setItem('bingo.role','globo');
       localStorage.setItem('bingo.room',nova.code);
       $('#roomCodeBig').textContent=nova.code;mostrarNomeGrupo();
-      addGroup(nova.code,'orador');
+      addGroup(nova.code,'orador',state.groupName||'');
       hideRoleScreen();applyRole();
       setLocalRoomWarn(!!nova.local);
       avisoTroca('➕ Grupo "'+state.groupName+'" criado! Código '+nova.code+' — passe esse código para a galera entrar.');falarInteracao('abertura-turma');
@@ -2530,13 +2634,21 @@ function joinRoom(code,nome){
       if(!rows||!rows.length)throw new Error('grupo-nao-encontrado');
       if(rows[0].created_by&&rows[0].created_by!=='orador'){state.groupName=rows[0].created_by;try{localStorage.setItem('bingo.groupName',state.groupName)}catch(e){}}
       var room=rows[0];
-      if(room.status==='encerrado')throw new Error('grupo-encerrado:'+(room.winner_name||''));
+      /* v20: partida encerrada nao tranca a porta — quem saiu pode
+         voltar pro grupo, ver o podio e esperar o orador resetar. */
       state.winMode=room.win_mode||'full';state.speed=room.speed||3500;
       var ms=$('#mode');if(ms)ms.value=state.winMode;
       var sp=$('#speed');if(sp)sp.value=String(state.speed);
       return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=card_id,nome,marks');
     })
     .then(function(players){
+      /* v20: voltando com o mesmo nome, recupera a cartela que ja era
+         dele neste grupo (mesmo se a escolhida na tela for outra). */
+      var meuRegistro=(players||[]).filter(function(x){
+        return (x.nome||'').trim().toLowerCase()===nome.toLowerCase()})[0];
+      if(meuRegistro&&meuRegistro.card_id!==escolhida){
+        escolhida=meuRegistro.card_id;setChosenCard(escolhida);
+      }
       var existente=(players||[]).filter(function(x){return x.card_id===escolhida})[0];
       if(existente){
         var mesmoNome=(existente.nome||'').trim().toLowerCase()===nome.toLowerCase();
@@ -2570,7 +2682,7 @@ function joinRoom(code,nome){
       localStorage.setItem('bingo.lastGroup',code);
       localStorage.setItem('bingo.card.'+code,cid);
       $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
-      addGroup(code,'jogador');
+      addGroup(code,'jogador',state.groupName||'');
       track('entrou_sala');
       hideRoleScreen();applyRole();
       avisoTroca('🎟 Você entrou no grupo '+code+' com a sua cartela '+fmtCard(cid)+'.');
@@ -2938,9 +3050,9 @@ function leaveRoom(opts){
   var cartelaGuardada=state.userCardId||state.chosenCardId;
   var grupoGuardado=state.room?state.room.id:state.lastGroup;
   stopPolling();setLocalRoomWarn(false);pauseAuto();
-  if(state.room&&eraJogador&&state.userCardId){
-    sbDelete('bingo_players?id=eq.'+encodeURIComponent(state.room.id+':'+state.userCardId)).catch(function(){});
-  }
+  /* v20: sair NAO apaga nada no servidor — nem a sala, nem o jogador,
+     nem a cartela/marcacoes. So "Encerrar jogo e limpar" (orador) e a
+     area do dono apagam. Assim da pra voltar pro mesmo grupo depois. */
   var marksBackup=cloneMarks();
   state.room=null;state.roomId='';state.role=null;
   localStorage.removeItem('bingo.room');
@@ -2957,7 +3069,7 @@ function leaveRoom(opts){
   if(grupoGuardado){
     state.lastGroup=grupoGuardado;
     localStorage.setItem('bingo.lastGroup',grupoGuardado);
-    addGroup(grupoGuardado,eraJogador?'jogador':'orador');
+    addGroup(grupoGuardado,eraJogador?'jogador':'orador',state.groupName||'');
   }
   var pn=$('#playerName');if(pn&&state.playerName)pn.value=state.playerName;
   var rc=$('#roomCode');if(rc)rc.value=(opts.code!==undefined?opts.code:(grupoGuardado||''));
@@ -3000,6 +3112,11 @@ window.addEventListener('DOMContentLoaded',function(){
     enterAsOrador(true);
   };
   $('#groupName').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnCreateGroup').click()});
+  var brg=$('#btnReturnGroup');if(brg)brg.onclick=function(){entrarGrupoComoOrador($('#returnGroupCode').value)};
+  var rgc=$('#returnGroupCode');if(rgc){
+    rgc.value=state.lastGroup||'';
+    rgc.addEventListener('keydown',function(e){if(e.key==='Enter')entrarGrupoComoOrador(rgc.value)});
+  }
   $('#btnOwnerArea').onclick=abrirAreaDono;
   $('#btnOwnerLogin').onclick=entrarAreaDono;
   $('#ownerPass').addEventListener('keydown',function(e){if(e.key==='Enter')entrarAreaDono()});
@@ -3148,6 +3265,7 @@ window.addEventListener('DOMContentLoaded',function(){
       <li>Quem bater leva o 1º lugar; o orador escolhe continuar jogando pelo 2º e 3º lugar ou parar aqui. Quem já está no pódio continua no grupo, só não disputa as próximas colocações.</li>
       <li>Orador: “Resetar jogo pra todo mundo” zera bolas, marcações e pódio mantendo grupo, jogadores e cartelas — ninguém sai. Antes da primeira bola do novo jogo, cada jogador pode trocar a própria cartela; depois que o sorteio recomeça, a troca trava.</li>
       <li>“Encerrar jogo e limpar” é diferente: apaga a sala do servidor.</li>
+      <li>Saiu do grupo? Ele continua existindo: volte em “Meus grupos” na tela inicial, ou como orador coloque o código em “Já tem um grupo? Volte pra ele”. Jogador volta com o código e recupera nome e cartela.</li>
       <li>Orador: use “Falar com a turma” para a voz gravada interagir com os jogadores.</li>
       <li>Ao terminar, “Encerrar jogo e limpar” apaga a sala do servidor.</li>
     </ol>
