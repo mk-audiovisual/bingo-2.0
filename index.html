@@ -390,6 +390,27 @@ footer b{color:#f5d76e}
 .prizeRow input{flex:1;min-width:180px}
 @media(prefers-reduced-motion:reduce){.boaBanner,.boaTag,.current .ball.pop,#countNum{animation:none}}
 
+/* ===== v19: pódio 1º/2º/3º, continuar ou parar, reset ===== */
+.podioPanel{border-color:rgba(255,209,102,.55)}
+.podioList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.podioRow{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.podioRow.lugar1{background:linear-gradient(135deg,rgba(255,209,102,.32),rgba(239,71,111,.22));border-color:#ffd166;box-shadow:0 0 26px rgba(255,209,102,.35)}
+.podioRow.lugar2{background:linear-gradient(135deg,rgba(220,228,245,.22),rgba(255,255,255,.05));border-color:rgba(220,228,245,.65)}
+.podioRow.lugar3{background:linear-gradient(135deg,rgba(205,127,50,.30),rgba(255,255,255,.05));border-color:rgba(205,127,50,.75)}
+.podioRow.vazio{opacity:.55;border-style:dashed}
+.podioRow .medal{font-size:34px;min-width:46px;text-align:center}
+.podioRow .who{flex:1;min-width:0}.podioRow .who b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podioRow .who span{color:var(--muted);font-size:12px}
+.podioAcoes{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+.podioAcoes.on{display:flex}
+.podioAcoes button{flex:1;min-width:150px;padding:14px 10px;font-size:16px;border-radius:14px}
+.podioTag{background:#ffd166;color:#0b1020;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900}
+.tvPodio{display:flex;flex-direction:column;gap:1vh;margin-bottom:1.4vh}
+.tvPodio .podioRow{padding:1vh 1vw}
+.tvPodio .podioRow .medal{font-size:clamp(28px,4vh,48px)}
+.tvPodio .podioRow .who b{font-size:clamp(19px,3vh,36px)}
+.card .podioBadge{font-size:15px}
+
 /* ===== v18: MODO TV (orador, tela cheia paisagem pra compartilhar) ===== */
 .winOverlay{z-index:150}.confetti{z-index:160}
 #tvOverlay{position:fixed;inset:0;z-index:125;display:none;width:100dvw;height:100dvh;overflow:hidden;color:var(--text);
@@ -537,7 +558,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v18</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v19</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -548,7 +569,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v18 — Entrar no sistema</h1>
+    <h1>MK Bingos v19 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -576,7 +597,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v18</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v19</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -662,19 +683,19 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v18</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v19</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
       <div id="controlsGlobo" style="display:flex;gap:8px;flex-wrap:wrap">
         <button id="btnDraw" class="primary">🎱 Sortear bola</button>
         <button id="btnAuto">▶ Automático</button>
-        <button id="btnReset" class="ghost">↻ Reiniciar</button>
+        <button id="btnReset" class="ghost" title="Zera bolas, marcações e pódio pra todo mundo, mantendo grupo, jogadores e cartelas">↻ Resetar jogo pra todo mundo</button>
         <button id="btnTV" class="gold" title="Tela cheia paisagem para compartilhar numa TV">📺 Modo TV</button>
       </div>
       <button id="btnFullCard" class="gold" title="Deixa a cartela ocupando a tela toda">⛶ Cartela tela toda</button>
       <button id="btnVoice" class="ghost" title="Liga/desliga o locutor">🔊 Locutor: on</button>
-      <button id="btnSwapCard" class="ghost" title="Gera outra cartela para você, no mesmo grupo">🎟 Gerar outra cartela</button>
+      <button id="btnSwapCard" class="ghost" title="Troca sua cartela no mesmo grupo, só antes da primeira bola do jogo">🎟 Trocar minha cartela</button>
       <button id="btnSwapRoom" class="ghost" title="Orador: gera um grupo novo. Jogador: troca de grupo mantendo a cartela">➕ Gerar novo grupo</button>
       <button id="switchRole" class="ghost">↔ Trocar papel</button>
       <button id="btnLeaveRoom" class="ghost" style="display:none">Sair do grupo</button>
@@ -706,11 +727,37 @@ try{obs=new MutationObserver(function(){tentar()});
       </div>
       <div id="groupsBox" style="margin-top:14px">
         <button class="gold" id="btnNewGroup" type="button" style="width:100%">➕ Criar outro grupo</button>
+        <button class="gold" id="btnResetRoom" type="button" style="margin-top:8px;width:100%">↻ Resetar jogo pra todo mundo</button>
+        <div class="sub" style="margin-top:6px;font-size:12px">Resetar mantém o grupo, o código, os jogadores e as cartelas: só zera bolas, marcações, pontos da rodada e o pódio, e começa de novo sem ninguém sair.</div>
         <button class="ghost" id="btnEndClean" type="button" style="margin-top:8px;width:100%;border-color:rgba(239,71,111,.6);color:#ff8fab">🏁 Encerrar jogo e limpar</button>
         <div class="sub" style="margin-top:6px;font-size:12px">Encerrar apaga esta sala, jogadores, bolas e reações do servidor, pra não ocupar espaço.</div>
       </div>
       <div style="margin-top:14px"><strong>Jogadores no grupo (<span id="playerCount">0</span>)</strong>
         <div class="playersList" id="playersList"><div class="sub">Ninguém entrou ainda. Passe o código da sala.</div></div>
+      </div>
+    </section>
+
+    <section class="panel" id="trocarCartelaPanel" style="display:none;border-color:rgba(6,214,160,.55)">
+      <strong>🎟 Novo jogo — quer trocar de cartela?</strong>
+      <div class="sub" style="margin-top:6px">Você continua no grupo, sem sair. Se não trocar, joga com a mesma cartela. A troca trava quando sair a primeira bola.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="gold" id="btnTrocarAutomatica" type="button">🎲 Outra cartela automática</button>
+        <button class="ghost" id="btnTrocarEscolher" type="button">Escolher número</button>
+        <button class="ghost" id="btnManterCartela" type="button">Continuar com a minha</button>
+      </div>
+      <div class="pickGrid" id="trocarPickGrid" style="display:none;margin-top:10px"></div>
+    </section>
+
+    <section class="panel podioPanel" id="podioPanel">
+      <div class="row" style="justify-content:space-between"><strong>🏆 Pódio — 1º, 2º e 3º lugar</strong></div>
+      <div class="podioList" id="podioList"></div>
+      <div class="sub" id="podioStatus" style="margin-top:10px">Quem bater primeiro leva o 1º lugar. O orador escolhe continuar jogando pelo 2º e 3º lugar ou parar aqui. Ninguém precisa sair do grupo.</div>
+      <div class="podioAcoes" id="podioAcoes">
+        <button class="primary" id="btnContinuarPodio" type="button">▶ Continuar jogando</button>
+        <button class="ghost" id="btnPararPodio" type="button">🏁 Parar aqui</button>
+      </div>
+      <div class="podioAcoes" id="podioResetAcoes">
+        <button class="gold" id="btnResetPodio" type="button">↻ Resetar e jogar de novo</button>
       </div>
     </section>
 
@@ -811,7 +858,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <div class="tvLast" id="tvLast"></div>
       <div class="tvBoard" id="tvBoard"></div>
     </div>
-    <div class="tvRight"><h2>🏆 Ranking ao vivo</h2><div class="tvRank" id="tvRank"></div></div>
+    <div class="tvRight"><h2>🏆 Pódio</h2><div class="tvPodio" id="tvPodio"></div><h2>⭐ Ranking ao vivo</h2><div class="tvRank" id="tvRank"></div></div>
   </div>
   <div class="tvFoot">
     <button id="tvDraw" class="primary" type="button">🎱 Sortear bola</button>
@@ -1132,6 +1179,7 @@ const state={
   room:null,            /* {id, mode:'orador'|'jogador', playerName, playerCardId} */
   sbOnline:true,pollTimer:null,pendingDraws:[],gameOver:false,winner:null,
   players:[],playerMarks:{},playerNames:{},claimed:false,
+  podio:[],aguardandoDecisao:false,podioBaseline:false,suprimirVozReset:false,suprimirVozContinuar:false,
   globeAngle:0,globePts:[],globeEls:[],globeFast:false,
   voiceOn:localStorage.getItem('bingo.voiceOn')!=='0',
   voiceName:localStorage.getItem('bingo.voiceName')||'',fullCardId:null,announced:{},polling:false,
@@ -1145,7 +1193,7 @@ if(bc){bc.onmessage=(e)=>{const m=e.data;
   if(m.type==='reset')doReset(false);
   if(m.type==='sync-request'&&state.role==='globo'&&!state.room)netSend({type:'sync-state',drawn:state.drawn});
   if(m.type==='sync-state'&&state.drawn.length===0&&m.drawn.length)m.drawn.forEach(d=>applyRemoteDraw(d.n));
-  if(m.type==='winner')showWinnerFromRemote(m.cardId);
+  if(m.type==='winner')showWinnerFromRemote(m.cardId,m.nome);
   if(m.type==='premio')mostrarPremio(m.txt);
   if(m.type==='reacao')flutuarReacao(m.emoji,m.nome);
 }}
@@ -1159,8 +1207,8 @@ function track(ev){try{window.__mkTrackUso&&window.__mkTrackUso(ev)}catch(e){}}
    começa e quanto dura. Se o áudio falhar, avisa na tela — não volta
    pra voz do aparelho. */
 var AUDIO_SPRITE='audio-voz.mp3';
-var AUDIO_SPRITE_INTERACAO='audio-interacao.mp3';
-var AUDIO_MAPA_INTERACAO={'abertura-turma':[0.12,5.16],'valendo':[5.63,2.44],'boa-oxente':[8.42,3.2],'boa-coracao':[11.97,3.32],'linha-visse':[15.64,3.16],'bingo-variacao':[19.15,3.0],'reacao-animada':[22.5,3.16],'reacao-zoacao':[26.01,4.04],'calma-robo':[30.4,3.36],'metade':[34.11,4.2],'ultimas':[38.66,3.4],'falar-boa-noite':[42.41,3.2],'falar-preparados':[45.96,3.16],'falar-calma':[49.47,3.36],'falar-mao-boa':[53.18,2.48],'falar-parabens':[56.01,3.36],'falar-sorte':[59.72,4.56],'falar-silencio':[64.63,2.84],'falar-bora':[67.82,3.0]};
+var AUDIO_SPRITE_INTERACAO='audio-interacao-v19.mp3';
+var AUDIO_MAPA_INTERACAO={'abertura-turma':[0.12,5.16],'valendo':[5.63,2.44],'boa-oxente':[8.42,3.2],'boa-coracao':[11.97,3.32],'linha-visse':[15.64,3.16],'bingo-variacao':[19.15,3.0],'reacao-animada':[22.5,3.16],'reacao-zoacao':[26.01,4.04],'calma-robo':[30.4,3.36],'metade':[34.11,4.2],'ultimas':[38.66,3.4],'falar-boa-noite':[42.41,3.2],'falar-preparados':[45.96,3.16],'falar-calma':[49.47,3.36],'falar-mao-boa':[53.18,2.48],'falar-parabens':[56.01,3.36],'falar-sorte':[59.72,4.56],'falar-silencio':[64.63,2.84],'falar-bora':[67.82,3.0],'primeiro-lugar':[71.17,3.76],'segundo-lugar':[75.28,3.48],'terceiro-lugar':[79.11,2.72],'continua-jogo':[82.18,4.04],'podio-final':[86.57,5.0],'jogo-resetado':[91.92,4.56]};
 var AUDIO_MAPA={
 'numero-01':[0.0,2.942],'numero-02':[3.172,3.422],'numero-03':[6.824,3.662],'numero-04':[10.716,4.222],'numero-05':[15.168,3.262],
 'numero-06':[18.66,3.262],'numero-07':[22.152,3.142],'numero-08':[25.524,3.022],'numero-09':[28.776,3.382],'numero-10':[32.388,3.102],
@@ -1267,7 +1315,7 @@ function verificarBoa(){
   var lista=entradasRanking();
   for(var i=0;i<lista.length;i++){
     var e=lista[i];
-    if(state.winners.includes(e.cardId)||!e.score.boa)continue;
+    if(state.winners.includes(e.cardId)||lugarNoPodio(e.cardId)||!e.score.boa)continue;
     var faltam=e.score.faltando;
     for(var j=0;j<faltam.length;j++){
       var chave=e.cardId+':'+faltam[j];
@@ -1347,8 +1395,9 @@ function renderRanking(){
   var medalhas=['🥇','🥈','🥉'];
   if(!lista.length){el.innerHTML='<div class="sub">Os pontos aparecem quando o jogo começar.</div>';}
   else el.innerHTML=lista.map(function(e,i){
+    var lg=lugarNoPodio(e.cardId);
     return '<div class="rankRow'+(e.me?' me':'')+'"><div class="pos">'+(medalhas[i]||(i+1)+'º')+'</div>'
-      +'<div class="who"><b>'+escHtml(e.nome)+(e.score.boa?' <span class="boaTag">BOA!</span>':'')+'</b>'
+      +'<div class="who"><b>'+escHtml(e.nome)+(lg?' <span class="podioTag">'+medalhaLugar(lg)+' '+lg+'º lugar</span>':(e.score.boa?' <span class="boaTag">BOA!</span>':''))+'</b>'
       +'<span>Cartela '+fmtCard(e.cardId)+' · '+e.score.acertos+'/'+e.score.total+' acertos'
       +(e.score.completa?' · 🏆 completou!':(e.score.faltam<99?' · faltam '+e.score.faltam:''))+'</span></div>'
       +'<div class="pts">'+e.score.pontos+' pts</div></div>';
@@ -1366,6 +1415,7 @@ function toastFun(txt){
 }
 function celebrarCompletos(lista){
   lista.forEach(function(e){
+    if(lugarNoPodio(e.cardId))return;
     var chave=e.cardId+':'+e.score.completos.join('|');
     if(!celebradosInit){celebradosV17[e.cardId]=chave;return;}
     if(celebradosV17[e.cardId]!==chave){
@@ -1386,7 +1436,7 @@ function atualizarSuspense(){
   renderRanking();celebrarCompletos(lista);renderTV();
   var banner=document.querySelector('#boaBanner');
   if(banner){
-    var boas=lista.filter(function(e){return e.score.boa&&!state.gameOver});
+    var boas=lista.filter(function(e){return e.score.boa&&!state.gameOver&&!state.aguardandoDecisao&&!lugarNoPodio(e.cardId)});
     if(boas.length){
       banner.textContent='😱 BOA! '+boas.map(function(e){return e.nome}).join(', ')+' — faltando só 1 número!';
       banner.classList.add('on');
@@ -1475,7 +1525,7 @@ function buscarReacoes(){
 /* Contagem regressiva antes da primeira bola */
 var contagemAtiva=false;
 function comContagem(cb){
-  if(state.drawn.length||state.gameOver||contagemAtiva){cb();return;}
+  if(state.drawn.length||state.gameOver||state.aguardandoDecisao||contagemAtiva){cb();return;}
   contagemAtiva=true;
   var ov=document.querySelector('#countOverlay'),num=document.querySelector('#countNum');
   var passos=['3','2','1','JÁ! 🎱'],i=0;
@@ -1516,10 +1566,11 @@ function renderTV(){
       +'<span>Cartela '+fmtCard(e.cardId)+' · faltam '+e.score.faltam+'</span></div>'
       +'<div class="pts">'+e.score.pontos+' pts</div></div>'}).join('')
     :'<div class="sub" style="font-size:22px">Os jogadores aparecem aqui quando entrarem.</div>';
-  var boas=lista.filter(function(e){return e.score.boa&&!state.gameOver});
+  var boas=lista.filter(function(e){return e.score.boa&&!state.gameOver&&!state.aguardandoDecisao&&!lugarNoPodio(e.cardId)});
   var tb=document.querySelector('#tvBoa');
   if(tb){if(boas.length){tb.textContent='😱 BOA! '+boas.map(function(e){return e.nome}).join(', ')+' — faltando só 1!';tb.classList.add('on');}
     else{tb.classList.remove('on');tb.textContent='';}}
+  renderPodioTV();
   var tp=document.querySelector('#tvPrize'),pb=document.querySelector('#prizeBanner');
   if(tp&&pb){tp.textContent=pb.textContent;tp.classList.toggle('on',pb.classList.contains('on'));}
   var ta=document.querySelector('#tvAuto');
@@ -1738,14 +1789,14 @@ function applyRole(){
   else if(inRoom){state.selectedCardIds=state.players.map(function(p){return p.card_id})}
   else{try{var v=JSON.parse(localStorage.getItem('bingo.sel'));state.selectedCardIds=Array.isArray(v)?v:[]}catch{state.selectedCardIds=[]}}
   setDrawEnabled();
-  renderTabs();renderCards();renderPlayers();updateNetUI();atualizarSuspense();
+  renderTabs();renderCards();renderPlayers();renderPodio();updateNetUI();atualizarSuspense();
   if(inRoom){startPolling();if(!isGlobo)netSend({type:'sync-request'})}
   else{stopPolling();netSend({type:'sync-request'})}
 }
 function setDrawEnabled(){
-  var dis=state.gameOver||state.spinning||state.role!=='globo';
+  var dis=state.gameOver||state.aguardandoDecisao||state.spinning||state.role!=='globo';
   var b1=$('#btnDraw'),b2=$('#btnAuto');
-  if(b1)b1.disabled=dis;if(b2)b2.disabled=state.gameOver||state.role!=='globo';
+  if(b1)b1.disabled=dis;if(b2)b2.disabled=state.gameOver||state.aguardandoDecisao||state.role!=='globo';
 }
 
 const ballsEl=()=>$('#balls'),currentEl=()=>$('#current'),historyEl=()=>$('#history'),
@@ -1754,7 +1805,7 @@ const ballsEl=()=>$('#balls'),currentEl=()=>$('#current'),historyEl=()=>$('#hist
 
 function drawNext(){
   if(state.role!=='globo')return;
-  if(state.gameOver)return;
+  if(state.gameOver||state.aguardandoDecisao)return;
   if(state.available.length===0)return;
   state.globeFast=true;state.spinning=true;setDrawEnabled();
   setTimeout(()=>{
@@ -1813,12 +1864,13 @@ function renderCards(){var el=cardsEl();if(!el)return;el.innerHTML='';
     var c=document.createElement('div');c.className='card'+(state.winners.includes(id)?' win':'');
     var clearBtn='<div class="actions"><button data-full="'+id+'">⛶ Tela toda</button>'
       +((state.room&&state.role==='globo')?'':'<button data-clear="'+id+'">Limpar</button>')+'</div>';
-    c.innerHTML='<div class="head"><div class="num">CARTELA #'+String(id).padStart(2,'0')+pname+'</div>'+clearBtn+'</div>'
+    var lgCard=lugarNoPodio(id);
+    c.innerHTML='<div class="head"><div class="num">CARTELA #'+String(id).padStart(2,'0')+pname+(lgCard?' <span class="podioBadge">'+medalhaLugar(lgCard)+' '+lgCard+'º lugar</span>':'')+'</div>'+clearBtn+'</div>'
       +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
       +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);var lastN=state.drawn.length?state.drawn[state.drawn.length-1].n:null;var hint=!m&&!f&&v===lastN;return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+' '+(hint?'hint':'')+'" data-card="'+id+'" data-val="'+v+'">'+(f?'FREE':v)+'</div>'}).join('')+'</div>';
     el.appendChild(c)});
   el.querySelectorAll('.cell').forEach(function(c){c.onclick=function(){toggleMark(+c.dataset.card,c.dataset.val)}});
-  el.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=+b.dataset.clear;state.marks[id]=new Set(['FREE']);state.winners=state.winners.filter(function(w){return w!==id});delete state.announced[id];saveMarks();syncMyMarks();renderCards()}});
+  el.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=+b.dataset.clear;if(lugarNoPodio(id)){toastFun('🏆 Essa cartela já está no pódio. Resetar o jogo libera todo mundo.');return;}state.marks[id]=new Set(['FREE']);state.winners=state.winners.filter(function(w){return w!==id});delete state.announced[id];saveMarks();syncMyMarks();renderCards()}});
   el.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){openFullCard(+b.dataset.full)}});
   renderFullCard();
 }
@@ -1940,99 +1992,330 @@ function isWinner(card,marks){
   var has=function(v){return v==='FREE'||marks.has(v)};
   return padroesDoModo(card,state.winMode).some(function(p){return p.vals.every(has)});
 }
+
+/* ===== v19: pódio 1º/2º/3º, continuar ou parar, reset pra todo mundo =====
+   Sem SQL novo: as colocações moram em bingo_winners (ordenadas por
+   created_at) e o estado da rodada em bingo_rooms.status
+   (aguardando/jogando/podio/encerrado). Quem já está no pódio sai da
+   disputa das próximas colocações, mas continua no grupo vendo,
+   ouvindo e reagindo. Reset mantém grupo, código, jogadores e
+   cartelas; encerrar e limpar continua apagando a sala. */
+/*V19-PURE-START*/
+function medalhaLugar(l){return l===1?'🥇':(l===2?'🥈':(l===3?'🥉':''));}
+function lugarNoPodioLista(podio,cardId){
+  for(var i=0;i<(podio||[]).length;i++)if(podio[i].cardId===cardId)return i+1;
+  return 0;
+}
+function proximoLugar(podio){return (podio||[]).length<3?(podio||[]).length+1:0;}
+function podioFechado(podioLen,totalJogadores){
+  if(podioLen>=3)return true;
+  if(totalJogadores>0&&podioLen>=totalJogadores)return true;
+  return false;
+}
+/*V19-PURE-END*/
+function lugarNoPodio(cardId){return lugarNoPodioLista(state.podio,cardId);}
+function totalEmJogo(){
+  if(state.room&&state.players&&state.players.length)return state.players.length;
+  return (state.selectedCardIds||[]).length;
+}
+function nomeDoJogador(cardId){
+  if(state.playerNames&&state.playerNames[cardId])return state.playerNames[cardId];
+  if(cardId===state.userCardId&&state.playerName)return state.playerName;
+  return 'Cartela '+cardId;
+}
+function renderPodio(){
+  var el=document.querySelector('#podioList');
+  if(el){
+    var h='';
+    for(var l=1;l<=3;l++){
+      var e=state.podio[l-1];
+      if(e)h+='<div class="podioRow lugar'+l+'"><div class="medal">'+medalhaLugar(l)+'</div>'
+        +'<div class="who"><b>'+escHtml(e.nome)+'</b><span>'+l+'º lugar · Cartela '+fmtCard(e.cardId)+'</span></div></div>';
+      else h+='<div class="podioRow vazio"><div class="medal">'+medalhaLugar(l)+'</div>'
+        +'<div class="who"><b>'+l+'º lugar</b><span>aguardando...</span></div></div>';
+    }
+    el.innerHTML=h;
+  }
+  var st=document.querySelector('#podioStatus');
+  if(st){
+    if(state.gameOver&&state.podio.length)
+      st.textContent='🏆 Pódio fechado! Todo mundo continua no grupo: o orador pode resetar e começar outro jogo sem ninguém sair.';
+    else if(state.aguardandoDecisao&&state.podio.length)
+      st.textContent=(state.role==='globo'
+        ?'🎉 '+state.podio[state.podio.length-1].nome+' levou o '+state.podio.length+'º lugar! Continuar jogando pelo '+(state.podio.length+1)+'º lugar ou parar aqui?'
+        :'🎉 '+state.podio[state.podio.length-1].nome+' levou o '+state.podio.length+'º lugar! Aguardando o orador decidir se continua pelo '+(state.podio.length+1)+'º lugar...');
+    else if(state.podio.length)
+      st.textContent='▶ Valendo o '+(state.podio.length+1)+'º lugar! Quem já está no pódio continua no grupo, só não disputa as próximas colocações.';
+    else
+      st.textContent='Quem bater primeiro leva o 1º lugar. O orador escolhe continuar jogando pelo 2º e 3º lugar ou parar aqui. Ninguém precisa sair do grupo.';
+  }
+  var acoes=document.querySelector('#podioAcoes');
+  if(acoes){
+    var mostrar=state.role==='globo'&&state.aguardandoDecisao&&!state.gameOver&&state.podio.length>0&&state.podio.length<3;
+    acoes.classList.toggle('on',!!mostrar);
+    var bc=document.querySelector('#btnContinuarPodio');
+    if(bc)bc.textContent='▶ Continuar jogando ('+(state.podio.length+1)+'º lugar)';
+  }
+  var ra=document.querySelector('#podioResetAcoes');
+  if(ra)ra.classList.toggle('on',state.role==='globo'&&state.gameOver&&state.podio.length>0);
+  if(winnersEl())winnersEl().textContent=state.podio.length
+    ?state.podio.map(function(e,i){return medalhaLugar(i+1)+' '+e.nome}).join(' · '):'—';
+  renderPodioTV();
+  atualizarTrocarCartela();
+}
+function renderPodioTV(){
+  var el=document.querySelector('#tvPodio');if(!el)return;
+  var h='';
+  for(var l=1;l<=3;l++){
+    var e=state.podio[l-1];
+    h+='<div class="podioRow lugar'+l+(e?'':' vazio')+'"><div class="medal">'+medalhaLugar(l)+'</div>'
+      +'<div class="who"><b>'+(e?escHtml(e.nome):(l+'º lugar'))+'</b><span>'+(e?(l+'º lugar · Cartela '+fmtCard(e.cardId)):'aguardando...')+'</span></div></div>';
+  }
+  el.innerHTML=h;
+}
+function atualizarTrocarCartela(){
+  var painel=document.querySelector('#trocarCartelaPanel');
+  var pode=state.role==='usuario'&&!!state.room&&state.drawn.length===0&&!state.gameOver&&!state.podio.length;
+  if(painel)painel.style.display=pode?'block':'none';
+  var b=document.querySelector('#btnSwapCard');
+  if(b)b.disabled=state.role==='usuario'&&state.drawn.length>0;
+}
+function bannerPodio(txt){
+  var b=$('#gameOverBanner');if(!b)return;
+  b.textContent=txt;b.classList.add('on');
+}
+function finalizarPodio(comVoz){
+  state.gameOver=true;state.aguardandoDecisao=false;
+  pauseAuto();setDrawEnabled();
+  if(state.podio.length){
+    state.winner={name:state.podio[0].nome,cardId:state.podio[0].cardId,me:state.podio[0].cardId===state.userCardId};
+    bannerPodio('🏆 Pódio: '+state.podio.map(function(e,i){return medalhaLugar(i+1)+' '+e.nome}).join(' · '));
+  }
+  if(comVoz)falarGravado('podio-final');
+  renderPodio();renderCards();atualizarSuspense();
+}
+/* Registra uma colocação neste aparelho (local ou vinda do servidor).
+   anunciar=false na primeira sincronização (entrou no meio do jogo). */
+function registrarColocacao(nome,cardId,anunciar){
+  if(lugarNoPodio(cardId))return lugarNoPodio(cardId);
+  if(state.podio.length>=3)return 0;
+  state.podio.push({nome:nome||nomeDoJogador(cardId),cardId:cardId});
+  var lugar=state.podio.length;
+  if(!state.winners.includes(cardId))state.winners.push(cardId);
+  pauseAuto();
+  var fechou=podioFechado(state.podio.length,totalEmJogo());
+  if(fechou){state.gameOver=true;state.aguardandoDecisao=false;}
+  else state.aguardandoDecisao=true;
+  if(anunciar){
+    announceWin(cardId,nome||nomeDoJogador(cardId),lugar);
+    bannerPodio(medalhaLugar(lugar)+' '+lugar+'º lugar: '+(nome||nomeDoJogador(cardId))+'! Cartela '+fmtCard(cardId)
+      +(fechou?'':' — aguardando o orador: continuar ou parar?'));
+    if(fechou)falarGravado('podio-final');
+  }
+  setDrawEnabled();renderPodio();renderCards();renderPlayers();atualizarSuspense();
+  return lugar;
+}
+function sincronizarPodio(rows){
+  var novos=[];
+  (rows||[]).slice(0,3).forEach(function(r){
+    if(!lugarNoPodio(r.card_id))novos.push(r);
+  });
+  if(!state.podioBaseline){
+    /* primeira leitura da sala: monta o pódio sem festa repetida */
+    state.podio=(rows||[]).slice(0,3).map(function(r){return {nome:r.nome||nomeDoJogador(r.card_id),cardId:r.card_id};});
+    state.winners=state.podio.map(function(e){return e.cardId});
+    state.podioBaseline=true;
+    renderPodio();renderCards();
+    return novos.length;
+  }
+  novos.forEach(function(r){registrarColocacao(r.nome,r.card_id,true);});
+  return novos.length;
+}
+function continuarJogoPodio(){
+  if(state.role!=='globo'||!state.aguardandoDecisao||state.gameOver)return;
+  state.aguardandoDecisao=false;
+  state.suprimirVozContinuar=true;
+  falarGravado('continua-jogo');
+  toastFun('▶ Valendo o '+(state.podio.length+1)+'º lugar! Ninguém sai do grupo.');
+  bannerPodio('▶ O jogo continua! Valendo o '+(state.podio.length+1)+'º lugar.');
+  if(state.room){
+    sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id)+'&status=eq.podio',
+      {status:'jogando',updated_at:new Date().toISOString()}).catch(function(){});
+  }
+  setDrawEnabled();renderPodio();atualizarSuspense();
+  checkWinners(); /* cartela que já completou na mesma bola entra na disputa */
+}
+function pararJogoPodio(){
+  if(state.role!=='globo'||state.gameOver)return;
+  if(state.room){
+    sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id),
+      {status:'encerrado',updated_at:new Date().toISOString()}).catch(function(){});
+  }
+  finalizarPodio(true);
+  toastFun('🏁 Jogo parado aqui. Pódio fechado — resetar joga de novo sem ninguém sair.');
+}
+function confirmarReset(){
+  return confirm('Resetar o jogo pra todo mundo?\n\nZera as bolas, as marcações, os pontos da rodada e o pódio.\nO grupo, o código, os jogadores e as cartelas continuam os mesmos — ninguém precisa sair nem entrar de novo.\nAntes da primeira bola, cada jogador pode trocar a própria cartela se quiser.');
+}
+function pedirReset(){
+  if(state.role!=='globo')return;
+  if(!confirmarReset())return;
+  if(state.room)resetRoom();
+  else{doReset(true);falarGravado('jogo-resetado');toastFun('↻ Jogo resetado! Todo mundo continua no grupo.');}
+}
+/* Trocar a própria cartela no novo jogo: só antes da primeira bola,
+   sem sair do grupo. Sincroniza no servidor e o ranking recalcula. */
+var trocandoCartelaNova=false;
+function trocarParaCartela(cid){
+  cid=+cid;
+  if(state.role!=='usuario'||!state.room||trocandoCartelaNova)return;
+  if(state.drawn.length>0){toastFun('🎟 A troca de cartela travou: o sorteio já recomeçou.');atualizarTrocarCartela();return;}
+  if(cid===state.userCardId){toastFun('🎟 Você continua com a cartela '+fmtCard(cid)+'.');return;}
+  if((state.players||[]).some(function(p){return p.card_id===cid})){
+    toastFun('🎟 A cartela '+fmtCard(cid)+' já está com outra pessoa no grupo. Escolha outra.');return;
+  }
+  trocandoCartelaNova=true;
+  var antiga=state.userCardId,code=state.room.id,nome=state.playerName||'Jogador';
+  var now=new Date().toISOString();
+  sbPost('bingo_players',{id:code+':'+cid,room_id:code,nome:nome,card_id:cid,marks:[],created_at:now,updated_at:now},'return=representation')
+    .then(function(){
+      if(antiga)sbDelete('bingo_players?id=eq.'+encodeURIComponent(code+':'+antiga)).catch(function(){});
+      if(antiga&&state.marks[antiga])delete state.marks[antiga];
+      state.marks[cid]=new Set(['FREE']);saveMarks();
+      state.userCardId=cid;state.chosenCardId=cid;
+      state.room.playerCardId=cid;
+      localStorage.setItem('bingo.userCard',cid);
+      localStorage.setItem('bingo.cardChoice',cid);
+      localStorage.setItem('bingo.card.'+code,cid);
+      state.players=(state.players||[]).filter(function(p){return p.card_id!==antiga});
+      state.players.push({nome:nome,card_id:cid,marks:[]});
+      state.playerNames[cid]=nome;delete state.playerNames[antiga];
+      setChosenCard(cid);
+      applyRole();
+      toastFun('🎟 Cartela nova '+fmtCard(cid)+'! Você continua no grupo '+code+'.');
+      avisoTroca('🎟 Você trocou para a cartela '+fmtCard(cid)+' e continua no grupo '+code+'.');
+      track('trocou_cartela_novo_jogo');
+    })
+    .catch(function(){toastFun('🎟 Não consegui trocar agora (cartela ocupada ou sem internet). Você continua com a '+fmtCard(antiga)+'.');})
+    .then(function(){trocandoCartelaNova=false;atualizarTrocarCartela();});
+}
+function montarGradeTrocarCartela(){
+  var g=document.querySelector('#trocarPickGrid');if(!g)return;
+  var ocupadas={};(state.players||[]).forEach(function(p){ocupadas[p.card_id]=p.nome;});
+  var h='';
+  for(var i=1;i<=50;i++){
+    var minha=i===state.userCardId,ocupada=!!ocupadas[i]&&!minha;
+    h+='<button type="button" class="pickCard'+(minha?' selected':'')+'" data-trocar="'+i+'"'+(ocupada?' disabled title="Já está com '+escHtml(ocupadas[i])+'"':'')+'>'+fmtCard(i)+(ocupada?' 🔒':'')+'</button>';
+  }
+  g.innerHTML=h;
+  g.querySelectorAll('[data-trocar]').forEach(function(b){
+    b.onclick=function(){trocarParaCartela(+b.getAttribute('data-trocar'));};
+  });
+}
+
 function checkWinners(){
   if(state.room&&state.role==='globo')return; /* na sala, quem bate é o jogador; o orador vê pelo polling */
+  if(state.gameOver||state.aguardandoDecisao)return; /* pódio aguardando o orador: sorteio pausado */
   for(var i=0;i<state.selectedCardIds.length;i++){
-    var id=state.selectedCardIds[i];if(state.winners.includes(id))continue;
+    var id=state.selectedCardIds[i];
+    if(lugarNoPodio(id))continue; /* já está no pódio: fora da próxima disputa */
     var card=getCard(id);var marks=state.marks[id]||new Set(['FREE']);
     var drawn=new Set(state.drawn.map(function(d){return d.n}));
     var valid=[...marks].every(function(v){return v==='FREE'||drawn.has(v)});
     if(valid&&isWinner(card,marks)){
-      state.winners.push(id);
       if(state.room){claimWinner(id)}
-      else{announceWin(id,null);netSend({type:'winner',cardId:id})}
+      else{registrarColocacao(nomeDoJogador(id),id,true);netSend({type:'winner',cardId:id,nome:nomeDoJogador(id)})}
     }
   }
-  if(winnersEl())winnersEl().textContent=state.winners.length?state.winners.map(function(x){return '#'+String(x).padStart(2,'0')}).join(', '):'—';
-  renderCards();
+  renderPodio();renderCards();
 }
+
 function claimWinner(id){
-  if(state.claimed||!state.room)return;
+  if(state.claimed||!state.room||lugarNoPodio(id))return;
   state.claimed=true;
   var nome=state.playerName||('Cartela '+id);
   var now=new Date().toISOString();
-  sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id)+'&winner_name=is.null',
-    {winner_name:nome,winner_card_id:id,status:'encerrado',winner_at:now,updated_at:now},'return=representation')
+  var sala=state.room.id;
+  /* id determinístico por cartela: a mesma cartela não entra duas vezes
+     no pódio, mesmo com toque repetido ou internet falhando no meio. */
+  sbPost('bingo_winners',{id:sala+':podio:'+id,room_id:sala,player_id:sala+':'+id,nome:nome,card_id:id,win_mode:state.winMode,created_at:now,updated_at:now},'return=representation')
+    .catch(function(){return null;}) /* conflito = já registrado; a leitura abaixo confirma */
+    .then(function(){
+      return sbGet('bingo_winners?room_id=eq.'+encodeURIComponent(sala)+'&order=created_at.asc&select=nome,card_id,created_at');
+    })
     .then(function(rows){
-      if(rows&&rows.length){
-        sbPost('bingo_winners',{id:state.room.id+':'+id+':'+Date.now(),room_id:state.room.id,player_id:state.room.id+':'+id,nome:nome,card_id:id,win_mode:state.winMode,created_at:now,updated_at:now}).catch(function(){});
-        track('bateu');
-        handleGameOver({name:nome,cardId:id,me:true});
-      }else{
-        /* outro jogador bateu primeiro: busca o vencedor oficial */
-        sbGet('bingo_rooms?id=eq.'+encodeURIComponent(state.room.id)+'&select=winner_name,winner_card_id')
-          .then(function(r){if(r&&r[0]&&r[0].winner_name)handleGameOver({name:r[0].winner_name,cardId:r[0].winner_card_id,me:false})})
-          .catch(function(){});
-      }
+      sincronizarPodio(rows||[]);
+      var lugar=lugarNoPodio(id);
+      if(!lugar){state.claimed=false;return;}
+      track('bateu');
+      var fechou=podioFechado(state.podio.length,totalEmJogo());
+      var patch={status:fechou?'encerrado':'podio',updated_at:new Date().toISOString()};
+      if(lugar===1){patch.winner_name=nome;patch.winner_card_id=id;patch.winner_at=now;}
+      /* não rebaixa um encerrado que outro aparelho já gravou */
+      sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(sala)+'&status=neq.encerrado',patch).catch(function(){});
     })
     .catch(function(){state.claimed=false;});
 }
-function showWinnerFromRemote(cid){
-  if(!state.winners.includes(cid))state.winners.push(cid);
-  announceWin(cid,null);
-  if(winnersEl())winnersEl().textContent=state.winners.map(function(i){return '#'+String(i).padStart(2,'0')}).join(', ');
+
+function showWinnerFromRemote(cid,nome){
+  registrarColocacao(nome||nomeDoJogador(cid),cid,true);
 }
-function announceWin(id,winnerName){
+function announceWin(id,winnerName,lugar){
   if(state.announced[id])return;state.announced[id]=1;
   pauseAuto();
   var card=getCard(id);
   var nome=winnerName||('Cartela '+id);
-  falarGravado(state.winMode==='full'?(['bingo','bingo-variacao'][bingoVariacao++%2]):(['linha','linha-visse'][linhaVariacao++%2]));
-  var marks=state.marks[id]||new Set(['FREE']);var ds=new Set(state.drawn.map(function(d){return d.n}));
+  if(lugar)falarGravado(['primeiro-lugar','segundo-lugar','terceiro-lugar'][lugar-1]||'bingo');
+  else falarGravado(state.winMode==='full'?(['bingo','bingo-variacao'][bingoVariacao++%2]):(['linha','linha-visse'][linhaVariacao++%2]));
+  var marks=new Set(getMarksFor(id));var ds=new Set(state.drawn.map(function(d){return d.n}));
   card.grid.flat().forEach(function(v){if(v!=='FREE'&&ds.has(v))marks.add(v)});
+  var titulo=lugar?(medalhaLugar(lugar)+' '+lugar+'º LUGAR!'):'🎉 BINGO!';
   var wb=$('#winBox');
-  wb.innerHTML='<h2>🎉 BINGO!</h2><p>'+(winnerName?('Parabéns, <b>'+escHtml(nome)+'</b>!'):('Cartela vencedora'))+' <b>#'+String(id).padStart(2,'0')+'</b></p>'
+  wb.innerHTML='<h2>'+titulo+'</h2><p>'+(winnerName?('Parabéns, <b>'+escHtml(nome)+'</b>!'):('Cartela vencedora'))+' <b>#'+String(id).padStart(2,'0')+'</b></p>'
+    +(lugar&&lugar<3?'<p>O orador escolhe: continuar jogando pelo '+(lugar+1)+'º lugar ou parar aqui. Ninguém precisa sair do grupo.</p>':'')
     +'<div class="card win"><div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
     +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'
     +'<div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="primary" id="closeWin">Continuar</button></div>';
   $('#winOverlay').classList.add('on');
   $('#closeWin').onclick=function(){$('#winOverlay').classList.remove('on')};
   var gw=$('#globeWinner');if(gw){gw.innerHTML='<div class="card win" style="max-width:260px;margin-top:12px">'
-    +'<div class="num" style="text-align:center;margin-bottom:6px">'+(winnerName?('🏆 '+escHtml(nome)):('VENCEDORA #'+String(id).padStart(2,'0')))+'</div>'
+    +'<div class="num" style="text-align:center;margin-bottom:6px">'+(lugar?(medalhaLugar(lugar)+' '+lugar+'º lugar — '+escHtml(nome)):(winnerName?('🏆 '+escHtml(nome)):('VENCEDORA #'+String(id).padStart(2,'0'))))+'</div>'
     +'<div class="bingo-header"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>'
     +'<div class="grid">'+card.grid.flat().map(function(v){var f=v==='FREE';var m=f||marks.has(v);return '<div class="cell '+(f?'free':'')+' '+(m?'marked':'')+'" style="font-size:12px">'+(f?'★':v)+'</div>'}).join('')+'</div></div>'}
   fireConfetti();
 }
 function handleGameOver(w){
-  if(state.gameOver&&state.winner&&state.winner.name===w.name)return;
-  state.gameOver=true;state.winner=w;
-  pauseAuto();setDrawEnabled();
-  if(!state.winners.includes(w.cardId))state.winners.push(w.cardId);
-  if(winnersEl())winnersEl().textContent=state.winners.map(function(i){return '#'+String(i).padStart(2,'0')}).join(', ');
-  var b=$('#gameOverBanner');
-  b.textContent=w.me?('🎉 Você bateu, '+w.name+'! Parabéns!'):('🏆 '+w.name+' bateu! Cartela #'+String(w.cardId).padStart(2,'0'));
-  b.classList.add('on');
-  announceWin(w.cardId,w.name);
-  renderCards();
+  /* compatível com salas antigas: vencedor único vira 1º lugar do pódio */
+  if(w&&w.cardId&&!lugarNoPodio(w.cardId)){
+    state.podio.push({nome:w.name,cardId:w.cardId});
+    if(!state.winners.includes(w.cardId))state.winners.push(w.cardId);
+  }
+  finalizarPodio(false);
 }
+
 function fireConfetti(){var c=document.getElementById('confetti');c.innerHTML='';var cl=['#ef476f','#ffd166','#06d6a0','#118ab2','#9b5de5'];
   for(var i=0;i<120;i++){var s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.background=cl[i%cl.length];s.style.animationDelay=(Math.random()*1.5)+'s';s.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(s)}
   setTimeout(function(){c.innerHTML=''},4000)}
 
-function startAuto(){if(state.role!=='globo')return;if(state.gameOver)return;if(state.autoTimer)return;$('#btnAuto').textContent='⏸ Pausar';var tick=function(){drawNext();state.autoTimer=setTimeout(tick,state.speed)};tick()}
+function startAuto(){if(state.role!=='globo')return;if(state.gameOver||state.aguardandoDecisao)return;if(state.autoTimer)return;$('#btnAuto').textContent='⏸ Pausar';var tick=function(){drawNext();state.autoTimer=setTimeout(tick,state.speed)};tick()}
 function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);state.autoTimer=null;var b=$('#btnAuto');if(b)b.textContent='▶ Automático'}
 function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
 function doReset(broadcast){
   if(broadcast===undefined)broadcast=true;
   pauseAuto();pararVoz();boaAnunciada={};reacoesJanela=[];celebradosV17={};celebradosInit=false;state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
   state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
+  state.podio=[];state.aguardandoDecisao=false;
+  try{localStorage.removeItem('bingo.pendingMarks');localStorage.removeItem('bingo.pendingDraws');}catch(e){}
   var gb=$('#gameOverBanner');if(gb)gb.classList.remove('on');
+  var wo=$('#winOverlay');if(wo)wo.classList.remove('on');
   state.selectedCardIds.forEach(function(id){state.marks[id]=new Set(['FREE'])});saveMarks();
+  if(state.userCardId)state.marks[state.userCardId]=new Set(['FREE']);
+  Object.keys(state.playerMarks||{}).forEach(function(k){state.playerMarks[k]=new Set(['FREE']);});
+  (state.players||[]).forEach(function(p){p.marks=[];});
   if(currentEl())currentEl().innerHTML='<div class="letter">—</div>';if(historyEl())historyEl().innerHTML='';
   var gw=$('#globeWinner');if(gw)gw.innerHTML='';updateStats();renderCards();renderGlobeBalls();setDrawEnabled();
   if(broadcast)netSend({type:'reset'});
-  if(winnersEl())winnersEl().textContent='—';
-  renderHistory();atualizarSuspense();
+  renderHistory();renderPodio();renderPlayers();atualizarSuspense();
 }
 
 /* ---------- Salas (Supabase) ---------- */
@@ -2298,7 +2581,7 @@ function joinRoom(code,nome){
       restaurarBtn();
       var m=(e&&e.message)||'';
       if(m.indexOf('grupo-nao-encontrado')===0)errEl.textContent='Grupo não encontrado. Confira o código com o orador.';
-      else if(m.indexOf('grupo-encerrado')===0)errEl.textContent='Essa partida já acabou (vencedor: '+m.split(':')[1]+'). Peça ao orador para reiniciar ou gerar outro grupo.';
+      else if(m.indexOf('grupo-encerrado')===0)errEl.textContent='Essa partida já acabou (vencedor: '+m.split(':')[1]+'). Peça ao orador para resetar o jogo (todo mundo continua no grupo) ou gerar outro grupo.';
       else if(m.indexOf('cartela-ocupada')===0){
         errEl.textContent='A cartela '+fmtCard(escolhida)+' já está em uso nesse grupo por outra pessoa. Toque em "Selecionar automático — gerar cartela" para pegar outra, ou escolha outro número.';
         var bAuto=$('#btnAutoCard');if(bAuto)bAuto.focus();
@@ -2320,7 +2603,7 @@ function renderPlayers(){
     var row=document.createElement('div');
     row.className='playerRow'+(hot?' hot':'');
     var sc=card?pontuarCartela(card,state.drawn,state.winMode):null;
-    row.innerHTML='<div><div class="pname">'+escHtml(p.nome)+(sc&&sc.boa?' <span class="boaTag">BOA!</span>':'')+'</div><div class="pcard">Cartela #'+String(p.card_id).padStart(2,'0')+'</div></div><div class="pprog">'+(sc?sc.pontos+' pts · ':'')+mk+'/'+total+'</div>';
+    var lgP=lugarNoPodio(p.card_id);row.innerHTML='<div><div class="pname">'+escHtml(p.nome)+(lgP?' <span class="podioTag">'+medalhaLugar(lgP)+' '+lgP+'º lugar</span>':(sc&&sc.boa?' <span class="boaTag">BOA!</span>':''))+'</div><div class="pcard">Cartela #'+String(p.card_id).padStart(2,'0')+'</div></div><div class="pprog">'+(sc?sc.pontos+' pts · ':'')+mk+'/'+total+'</div>';
     list.appendChild(row);
   });
 }
@@ -2342,6 +2625,7 @@ function pollOnce(){
   state.polling=true;
   var code=state.room.id;
   flushPendingDraws();
+  var statusSala=null;
   return sbGet('bingo_draws?room_id=eq.'+encodeURIComponent(code)+'&order=ordem.asc&select=n,letter,ordem')
     .then(function(draws){
       setNetUI(true);
@@ -2352,25 +2636,58 @@ function pollOnce(){
       return sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=status,winner_name,winner_card_id,win_mode,speed');
     })
     .then(function(rows){
-      if(!rows||!rows.length)return;
-      var r=rows[0];
-      if(r.status==='encerrado'&&r.winner_name){
-        if(!state.gameOver){
-          handleGameOver({name:r.winner_name,cardId:r.winner_card_id,me:(state.room.mode==='jogador'&&r.winner_card_id===state.userCardId)});
-        }
-      }
+      if(!rows||!rows.length)return null;
+      var r=rows[0];statusSala=r.status;
       if(state.role==='usuario'&&r.win_mode&&r.win_mode!==state.winMode){
         state.winMode=r.win_mode;var ms2=$('#mode');if(ms2)ms2.value=r.win_mode;
       }
       if(state.role==='usuario'&&r.speed&&r.speed!==state.speed){
         state.speed=r.speed;var sp2=$('#speed');if(sp2)sp2.value=String(r.speed);
       }
-      if(r.status==='aguardando'&&(state.gameOver||state.drawn.length>0)){
+      /* reset do orador: sala voltou pra "aguardando" com jogo em andamento
+         aqui — zera pra todo mundo sem sair do grupo */
+      if(r.status==='aguardando'&&(state.gameOver||state.drawn.length>0||state.podio.length>0)){
+        var eraOrador=state.role==='globo';
         doReset(false);
+        state.podioBaseline=true;
+        if(!eraOrador||!state.suprimirVozReset){
+          falarGravado('jogo-resetado');
+          toastFun('↻ O orador resetou o jogo! Todo mundo continua no grupo. Antes da primeira bola, você pode trocar sua cartela.');
+          bannerPodio('↻ Novo jogo! Você continua no grupo — troque a cartela se quiser, antes da primeira bola.');
+        }
+        state.suprimirVozReset=false;
+        return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=nome,card_id,marks');
       }
-      return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=nome,card_id,marks');
+      return sbGet('bingo_winners?room_id=eq.'+encodeURIComponent(code)+'&order=created_at.asc&select=nome,card_id,created_at')
+        .then(function(winners){
+          sincronizarPodio(winners||[]);
+          if(statusSala==='encerrado'){
+            if(!state.gameOver)finalizarPodio(state.podioBaseline&&state.podio.length>0);
+          }else if(statusSala==='podio'){
+            if(!state.gameOver&&state.podio.length>0&&state.podio.length<3){
+              state.aguardandoDecisao=true;pauseAuto();setDrawEnabled();renderPodio();
+            }
+          }else if(statusSala==='jogando'&&state.aguardandoDecisao&&state.podio.length>0&&state.podio.length<3){
+            /* orador mandou continuar: valendo a próxima colocação */
+            state.aguardandoDecisao=false;
+            if(!state.suprimirVozContinuar){
+              falarGravado('continua-jogo');
+              toastFun('▶ O jogo continua! Valendo o '+(state.podio.length+1)+'º lugar.');
+              bannerPodio('▶ O jogo continua! Valendo o '+(state.podio.length+1)+'º lugar.');
+            }
+            state.suprimirVozContinuar=false;
+            setDrawEnabled();renderPodio();atualizarSuspense();
+            checkWinners();
+          }
+          return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=nome,card_id,marks');
+        })
+        .catch(function(){
+          /* tabela de vencedores indisponível: segue com jogadores */
+          return sbGet('bingo_players?room_id=eq.'+encodeURIComponent(code)+'&select=nome,card_id,marks');
+        });
     })
     .then(function(players){
+      if(!players)return;
       state.players=players||[];
       state.playerMarks={};state.playerNames={};
       state.players.forEach(function(p){
@@ -2386,21 +2703,23 @@ function pollOnce(){
       if(state.role==='usuario'&&state.userCardId){
         var meu=state.players.filter(function(p){return p.card_id===state.userCardId})[0];
         var pend=null;try{pend=JSON.parse(localStorage.getItem('bingo.pendingMarks')||'null')}catch(e){}
-        if(meu&&pend&&pend.room===state.room.id&&pend.card===state.userCardId){
+        if(meu&&pend&&pend.room===state.room.id&&pend.card===state.userCardId&&state.drawn.length>0){
           /* Marcacao pendente deste aparelho vence: sobe sem ser apagada
              pelo estado antigo do servidor. */
           syncMyMarks();
         }else if(meu){
-          /* Sem pendente: marcacao feita em outro aparelho aparece aqui. */
-          state.marks[state.userCardId]=new Set(['FREE'].concat(meu.marks||[]));
+          /* Sem pendente: marcacao feita em outro aparelho aparece aqui.
+             Antes da primeira bola (novo jogo), marcação é sempre zerada. */
+          state.marks[state.userCardId]=new Set(['FREE'].concat(state.drawn.length?(meu.marks||[]):[]));
           saveMarks();renderCards();
         }
       }
       state.lastSync=Date.now();updateNetUI();
-      renderPlayers();atualizarSuspense();buscarPremio();buscarReacoes();
+      renderPlayers();renderPodio();atualizarSuspense();buscarPremio();buscarReacoes();
     })
     .then(function(){state.polling=false},function(e){state.polling=false;throw e});
 }
+
 function mostrarNomeGrupo(){
   var el=document.querySelector('#groupNameBig');
   if(el)el.textContent=state.groupName?('Grupo '+state.groupName):'Seu grupo';
@@ -2514,12 +2833,26 @@ function listarSalasDono(){
 function resetRoom(){
   if(!state.room||state.role!=='globo')return;
   var code=state.room.id;var now=new Date().toISOString();
-  sbDelete('bingo_draws?room_id=eq.'+encodeURIComponent(code)).catch(function(){});
-  sbDelete('bingo_winners?room_id=eq.'+encodeURIComponent(code)).catch(function(){});
-  sbPatch('bingo_players?room_id=eq.'+encodeURIComponent(code),{marks:[],updated_at:now}).catch(function(){});
-  sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(code),{status:'aguardando',winner_name:null,winner_card_id:null,winner_at:null,updated_at:now}).catch(function(){});
-  doReset(true);
+  state.suprimirVozReset=true;
+  var botoes=[$('#btnReset'),$('#btnResetRoom'),$('#btnResetPodio')];
+  botoes.forEach(function(b){if(b)b.disabled=true;});
+  /* apaga bolas e pódio, zera marcações e só no fim volta a sala para
+     "aguardando": é esse sinal que reseta todo mundo pelo polling,
+     mantendo grupo, código, jogadores e cartelas. */
+  sbDelete('bingo_draws?room_id=eq.'+encodeURIComponent(code)).catch(function(){})
+    .then(function(){return sbDelete('bingo_winners?room_id=eq.'+encodeURIComponent(code)).catch(function(){});})
+    .then(function(){return sbPatch('bingo_players?room_id=eq.'+encodeURIComponent(code),{marks:[],updated_at:now}).catch(function(){});})
+    .then(function(){return sbPatch('bingo_rooms?id=eq.'+encodeURIComponent(code),{status:'aguardando',winner_name:null,winner_card_id:null,winner_at:null,updated_at:new Date().toISOString()}).catch(function(){});})
+    .then(function(){
+      doReset(true);
+      falarGravado('jogo-resetado');
+      toastFun('↻ Jogo resetado pra todo mundo! Grupo, jogadores e cartelas continuam. Antes da primeira bola, cada um pode trocar a cartela.');
+      bannerPodio('↻ Novo jogo! Todo mundo continua no grupo — sortear quando quiser (contagem 3-2-1).');
+      track('resetou_jogo');
+    })
+    .then(function(){botoes.forEach(function(b){if(b)b.disabled=false;});setDrawEnabled();});
 }
+
 /* Limpa TODO o historico de cartelas deste aparelho: marcacoes,
    cartelas selecionadas, cartela guardada de cada sala e a cartela atual.
    Nome do jogador e voz do locutor ficam (nao sao historico de cartela). */
@@ -2548,8 +2881,10 @@ function avisoTroca(txt){var el=$('#syncStatus');if(el)el.textContent=txt}
 var trocandoCartela=false;
 function gerarOutraCartelaNoGrupo(){
   if(trocandoCartela||state.role!=='usuario')return;
+  if(state.drawn.length>0){toastFun('🎟 A troca de cartela travou: o sorteio já começou. No próximo jogo, troque antes da primeira bola.');atualizarTrocarCartela();return;}
+  if(lugarNoPodio(state.userCardId)){toastFun('🏆 Você já está no pódio! A troca libera no novo jogo, depois do reset.');return;}
   var antiga=state.userCardId;
-  if(!confirm('Gerar outra cartela?\nVocê continua no mesmo grupo'+(state.room?(' '+state.room.id):'')+', com uma cartela nova e sem as marcações da atual.'))return;
+  if(!confirm('Trocar de cartela?\nVocê continua no mesmo grupo'+(state.room?(' '+state.room.id):'')+', com uma cartela nova. Se não trocar, continua com a mesma.'))return;
   trocandoCartela=true;
   var btn=$('#btnSwapCard');if(btn)btn.disabled=true;
   var finalizar=function(cid,local){
@@ -2699,9 +3034,24 @@ window.addEventListener('DOMContentLoaded',function(){
   $('#btnLeaveRoom').onclick=function(){leaveRoom({openJoin:false})}; /* sair: tela inicial limpa */
   $('#btnDraw').onclick=function(){if(!state.spinning)comContagem(drawNext)};
   $('#btnAuto').onclick=function(){if(state.autoTimer)pauseAuto();else comContagem(startAuto)};
-  $('#btnReset').onclick=function(){if(state.room&&state.role==='globo'){resetRoom()}else{doReset(true)}};
+  $('#btnReset').onclick=pedirReset;
+  var brr=$('#btnResetRoom');if(brr)brr.onclick=pedirReset;
+  var brp=$('#btnResetPodio');if(brp)brp.onclick=pedirReset;
+  var bcp=$('#btnContinuarPodio');if(bcp)bcp.onclick=continuarJogoPodio;
+  var bpp=$('#btnPararPodio');if(bpp)bpp.onclick=pararJogoPodio;
+  var bta=$('#btnTrocarAutomatica');if(bta)bta.onclick=function(){gerarOutraCartelaNoGrupo();};
+  var bte=$('#btnTrocarEscolher');if(bte)bte.onclick=function(){
+    var g=$('#trocarPickGrid');var abrir=g.style.display==='none';
+    if(abrir)montarGradeTrocarCartela();
+    g.style.display=abrir?'grid':'none';
+    bte.textContent=abrir?'Fechar números':'Escolher número';};
+  var bmc=$('#btnManterCartela');if(bmc)bmc.onclick=function(){
+    var painel=$('#trocarCartelaPanel');if(painel)painel.style.display='none';
+    toastFun('🎟 Beleza! Você continua com a cartela '+fmtCard(state.userCardId)+'.');};
   $('#speed').onchange=function(e){state.speed=+e.target.value;sincronizarModoVelocidade()};
-  $('#mode').onchange=function(e){state.winMode=e.target.value;state.winners=[];sincronizarModoVelocidade();checkWinners();atualizarSuspense();toastFun('🎯 Modo: '+(MODOS_V17[state.winMode]||state.winMode))};
+  $('#mode').onchange=function(e){
+    if(state.podio.length){e.target.value=state.winMode;toastFun('🏆 Com pódio em andamento não troca o modo. Resete o jogo pra trocar.');return;}
+    state.winMode=e.target.value;state.winners=[];sincronizarModoVelocidade();checkWinners();atualizarSuspense();toastFun('🎯 Modo: '+(MODOS_V17[state.winMode]||state.winMode))};
   $('#autoMark').onchange=function(e){state.autoMark=e.target.checked;if(state.autoMark){state.drawn.forEach(function(d){autoMarkAll(d.n)})}};
   $('#btnVoice').onclick=function(){
     state.voiceOn=!state.voiceOn;
@@ -2754,10 +3104,7 @@ window.addEventListener('DOMContentLoaded',function(){
               state.room={id:state.roomId,mode:'jogador',playerName:state.playerName,playerCardId:state.userCardId};
             }
             $('#roomCodeBig').textContent=state.roomId;
-            hideRoleScreen();applyRole();
-            if(r.status==='encerrado'&&r.winner_name){
-              handleGameOver({name:r.winner_name,cardId:r.winner_card_id,me:(state.role==='usuario'&&r.winner_card_id===state.userCardId)});
-            }
+            hideRoleScreen();applyRole(); /* polling monta pódio/status da rodada */
           }else{localStorage.removeItem('bingo.room');state.roomId='';showRoleScreen()}
         })
         .catch(function(){ /* offline: entra no modo local com o papel guardado */
@@ -2798,6 +3145,9 @@ window.addEventListener('DOMContentLoaded',function(){
       <li>Use as reações rápidas para torcer junto com a sala.</li>
       <li>Orador: toque em “Modo TV” para compartilhar em tela cheia numa TV.</li>
       <li>Crie seu grupo com nome próprio: o sistema gera o código e a turma entra com ele.</li>
+      <li>Quem bater leva o 1º lugar; o orador escolhe continuar jogando pelo 2º e 3º lugar ou parar aqui. Quem já está no pódio continua no grupo, só não disputa as próximas colocações.</li>
+      <li>Orador: “Resetar jogo pra todo mundo” zera bolas, marcações e pódio mantendo grupo, jogadores e cartelas — ninguém sai. Antes da primeira bola do novo jogo, cada jogador pode trocar a própria cartela; depois que o sorteio recomeça, a troca trava.</li>
+      <li>“Encerrar jogo e limpar” é diferente: apaga a sala do servidor.</li>
       <li>Orador: use “Falar com a turma” para a voz gravada interagir com os jogadores.</li>
       <li>Ao terminar, “Encerrar jogo e limpar” apaga a sala do servidor.</li>
     </ol>
