@@ -466,7 +466,8 @@ footer b{color:#f5d76e}
 .tvRank .rankRow .pts{font-size:clamp(20px,3vh,38px)}
 .tvFoot{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap}
 .tvFoot button{font-size:clamp(17px,2.4vh,28px);padding:1.4vh 2.2vw;border-radius:999px}
-@media(max-aspect-ratio:1/1){.tvMain{grid-template-columns:1fr;overflow:auto}.tvBall{width:34vw;height:34vw}}
+#tvRotateHint{display:none;text-align:center;font-weight:900;font-size:16px;color:#0b1020;background:linear-gradient(135deg,#ffd166,#ef476f);border-radius:14px;padding:10px 14px}
+@media(max-aspect-ratio:1/1){.tvMain{grid-template-columns:1fr;overflow:auto}.tvBall{width:34vw;height:34vw}#tvRotateHint{display:block}}
 
 </style>
 </head>
@@ -558,7 +559,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v20</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v21</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -569,7 +570,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v20 — Entrar no sistema</h1>
+    <h1>MK Bingos v21 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -597,7 +598,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v20</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v21</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -698,7 +699,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v20</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v21</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -817,7 +818,7 @@ try{obs=new MutationObserver(function(){tentar()});
       </div>
       <div class="row voiceRow" style="margin-top:12px">
         <label>🎙 Locutor</label>
-        <span id="voiceStatus" style="font-size:14px;opacity:.92">Voz gravada do Claudinho, com gírias e interação com a turma</span>
+        <span id="voiceStatus" style="font-size:14px;opacity:.92">Voz gravada do Claudinho, com gírias e interação com a turma. A bola só cai junto com a fala dela: se o locutor ainda está falando, a próxima bola espera — no turbo, quem manda no ritmo é a voz.</span>
       </div>
       <div id="panelFalarTurma" style="display:none;margin-top:10px">
         <strong style="font-size:14px">🗣 Falar com a turma</strong>
@@ -864,6 +865,7 @@ try{obs=new MutationObserver(function(){tentar()});
 </div>
 
 <div id="tvOverlay" role="dialog" aria-label="Modo TV">
+  <div id="tvRotateHint">📺 Vire o celular deitado (paisagem) pra preencher a TV sem ficar quadradinho.</div>
   <div class="tvHead"><div class="tvBrand">MK BINGOS</div><div class="tvRoom" id="tvRoom">—</div></div>
   <div class="tvPrize" id="tvPrize"></div>
   <div class="tvBoa" id="tvBoa"></div>
@@ -1189,12 +1191,13 @@ const state={
   lastGroup:localStorage.getItem('bingo.lastGroup')||'',
   playerName:localStorage.getItem('bingo.playerName')||'',
   roomId:localStorage.getItem('bingo.room')||'',
-  drawn:[],available:shuffleAll(),spinning:false,autoTimer:null,
+  drawn:[],available:shuffleAll(),spinning:false,autoTimer:null,autoAtivo:false,
   speed:3500,winMode:'full',selectedCardIds:[],marks:loadMarks(),autoMark:false,winners:[],
   room:null,            /* {id, mode:'orador'|'jogador', playerName, playerCardId} */
   sbOnline:true,pollTimer:null,pendingDraws:[],gameOver:false,winner:null,
   players:[],playerMarks:{},playerNames:{},claimed:false,
   podio:[],aguardandoDecisao:false,podioBaseline:false,suprimirVozReset:false,suprimirVozContinuar:false,
+  bolaPendente:null,baselineBolas:false,
   globeAngle:0,globePts:[],globeEls:[],globeFast:false,
   voiceOn:localStorage.getItem('bingo.voiceOn')!=='0',
   voiceName:localStorage.getItem('bingo.voiceName')||'',fullCardId:null,announced:{},polling:false,
@@ -1207,7 +1210,7 @@ if(bc){bc.onmessage=(e)=>{const m=e.data;
   if(m.type==='draw')applyRemoteDraw(m.n);
   if(m.type==='reset')doReset(false);
   if(m.type==='sync-request'&&state.role==='globo'&&!state.room)netSend({type:'sync-state',drawn:state.drawn});
-  if(m.type==='sync-state'&&state.drawn.length===0&&m.drawn.length)m.drawn.forEach(d=>applyRemoteDraw(d.n));
+  if(m.type==='sync-state'&&state.drawn.length===0&&m.drawn.length)m.drawn.forEach((d,i)=>applyRemoteDraw(d.n,i<m.drawn.length-1));
   if(m.type==='winner')showWinnerFromRemote(m.cardId,m.nome);
   if(m.type==='premio')mostrarPremio(m.txt);
   if(m.type==='reacao')flutuarReacao(m.emoji,m.nome);
@@ -1242,7 +1245,7 @@ var AUDIO_MAPA={
 'numero-71':[237.883,2.582],'numero-72':[240.695,2.782],'numero-73':[243.707,2.942],'numero-74':[246.879,2.822],'numero-75':[249.931,4.182],
 'inicio':[254.343,4.902],'bingo':[259.475,4.222],'linha':[263.927,2.942],'boa':[267.099,4.262],'mk-bingos':[271.591,3.142]
 };
-var audioFila=[],audioTocando=false,audioEl=null,audioEls={},audioTimer=null,boaAnunciada={},audioGeracao=0,audioAtualInteracao=false,boaVariacao=0,bingoVariacao=0,linhaVariacao=0,reacoesJanela=[],ultimoComentarioReacao=0,ultimaLinhaFalada=0;
+var audioFila=[],audioTocando=false,audioEl=null,audioEls={},audioTimer=null,audioItemAtual=null,boaAnunciada={},audioGeracao=0,audioAtualInteracao=false,boaVariacao=0,bingoVariacao=0,linhaVariacao=0,reacoesJanela=[],ultimoComentarioReacao=0,ultimaLinhaFalada=0;
 function garantirAudio(interacao){
   var chave=interacao?'interacao':'principal';
   if(!audioEls[chave]){var a=new Audio();a.preload='auto';a.src=interacao?AUDIO_SPRITE_INTERACAO:AUDIO_SPRITE;audioEls[chave]=a;}
@@ -1254,25 +1257,42 @@ function preCarregarAudios(){
   try{garantirAudio(false).load();garantirAudio(true).load();}catch(e){}
 }
 function avisoAudio(msg){var el=document.querySelector('#voiceStatus');if(el)el.textContent=msg;}
+function dispararInicio(item){
+  if(!item||item._iniciou)return;item._iniciou=true;
+  if(item.onStart){try{item.onStart()}catch(e){}}
+}
+function dispararFim(item){
+  if(!item||item._terminou)return;item._terminou=true;
+  if(item.onEnd){try{item.onEnd()}catch(e){}}
+}
 function tocarProximo(){
   if(audioTocando)return;
   var item=audioFila.shift();if(!item)return;
   var nome=typeof item==='string'?item:item.nome;
   var interacao=typeof item==='object'&&!!item.interacao;
   var trecho=interacao?AUDIO_MAPA_INTERACAO[nome]:(AUDIO_MAPA[nome]||AUDIO_MAPA_INTERACAO[nome]);
-  if(!trecho){tocarProximo();return;}
-  audioTocando=true;audioAtualInteracao=interacao;
+  if(!trecho){dispararInicio(item);dispararFim(item);tocarProximo();return;}
+  audioTocando=true;audioAtualInteracao=interacao;audioItemAtual=item;
   var geracao=++audioGeracao;
   var a=garantirAudio(interacao||!AUDIO_MAPA[nome]);
   var inicio=trecho[0],duracao=trecho[1];
+  /* v21: a bola cai JUNTO com o comeco da fala. O inicio real e o evento
+     "playing" (depois do seek no sprite); se ele nao vier, um timeout de
+     seguranca revela a bola pra o jogo nunca travar esperando audio. */
+  var seguranca=setTimeout(function(){if(geracao===audioGeracao)dispararInicio(item);},700);
   function fim(){
     if(geracao!==audioGeracao)return;
     audioGeracao++;
+    clearTimeout(seguranca);
     if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
     try{a.pause();}catch(e){}
-    audioTocando=false;audioAtualInteracao=false;tocarProximo();
+    dispararInicio(item); /* se a fala acabou sem "playing", a bola cai agora */
+    audioTocando=false;audioAtualInteracao=false;audioItemAtual=null;
+    dispararFim(item);
+    tocarProximo();
   }
   a.onended=fim;
+  a.onplaying=function(){if(geracao===audioGeracao){clearTimeout(seguranca);dispararInicio(item);}};
   a.ontimeupdate=function(){if(a.currentTime>=inicio+duracao)fim();};
   a.onerror=function(){
     if(geracao!==audioGeracao)return;
@@ -1283,46 +1303,71 @@ function tocarProximo(){
   try{a.playbackRate=1.1;}catch(e){}
   audioTimer=setTimeout(fim,duracao/1.1*1000+120);
   var p=null;try{p=a.play();}catch(e){}
-  if(p&&p.catch)p.catch(function(){
+  if(p&&p.then)p.then(function(){if(geracao===audioGeracao){clearTimeout(seguranca);dispararInicio(item);}}).catch(function(){
     if(geracao!==audioGeracao)return;
     audioGeracao++;
+    clearTimeout(seguranca);
     if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
-    audioTocando=false;audioAtualInteracao=false;audioFila=[];
+    audioTocando=false;audioAtualInteracao=false;audioItemAtual=null;
     avisoAudio('⚠️ Toque em 🔊 Locutor para liberar o som gravado neste aparelho.');
+    /* audio nao liberado NAO trava o jogo: bola pendente cai sem voz e a
+       fila de bolas e liberada do mesmo jeito */
+    dispararInicio(item);dispararFim(item);
+    var resto=audioFila;audioFila=[];
+    resto.forEach(function(x){dispararInicio(x);dispararFim(x);});
   });
 }
 /* Prioridade: número/evento do jogo SEMPRE na frente da interação.
    Interação atrasada é pulada (nunca atrasa o sorteio, nem no turbo);
    se um número chega enquanto uma interação toca, ela é interrompida. */
-function falarGravado(nome,interacao){
-  if(!state.voiceOn)return;
+function falarGravado(nome,interacao,opts){
+  opts=opts||{};
+  if(!state.voiceOn){
+    /* locutor desligado: nada espera voz, a bola cai no ritmo normal */
+    if(opts.onStart)opts.onStart();
+    if(opts.onEnd)opts.onEnd();
+    return;
+  }
   preCarregarAudios();
+  var item={nome:nome,interacao:!!interacao,onStart:opts.onStart||null,onEnd:opts.onEnd||null,onCancel:opts.onCancel||null};
   if(interacao){
     if(audioFila.length>=2)return; /* fila ocupada: pula a interação */
     if(audioFila.some(function(x){return x.interacao}))return; /* uma por vez na fila */
-    audioFila.push({nome:nome,interacao:true});tocarProximo();return;
+    audioFila.push(item);tocarProximo();return;
   }
-  if(audioFila.length>=3)audioFila=audioFila.filter(function(x){return !x.interacao&&x.nome.indexOf('numero-')!==0;});
+  /* fila cheia: so descarta fala descartavel — NUNCA uma bola esperando
+     pra cair (item com onStart), senao a bola sumia sem aparecer */
+  if(audioFila.length>=3)audioFila=audioFila.filter(function(x){return x.onStart||x.onEnd;});
   var pos=audioFila.findIndex(function(x){return x.interacao});
-  if(pos<0)audioFila.push({nome:nome,interacao:false});
-  else audioFila.splice(pos,0,{nome:nome,interacao:false});
+  if(pos<0)audioFila.push(item);
+  else audioFila.splice(pos,0,item);
   if(audioTocando&&audioAtualInteracao){
     /* número chegou: corta a interação e chama o número já */
     audioGeracao++;
     if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
     Object.keys(audioEls).forEach(function(k){try{audioEls[k].pause()}catch(e){}});
-    audioTocando=false;audioAtualInteracao=false;
+    audioTocando=false;audioAtualInteracao=false;audioItemAtual=null;
   }
   tocarProximo();
 }
 function falarInteracao(nome){falarGravado(nome,true);}
 function falarNumero(n){falarGravado('numero-'+String(n).padStart(2,'0'));}
-function pararVoz(){
+function pararVoz(cancelar){
+  /* cancelar=true (reset/sair): bola esperando pra cair e cancelada, nao
+     aparece depois do reset. Sem cancelar (locutor desligado): a bola
+     pendente cai na hora, sem esperar voz nenhuma. */
   audioGeracao++;
-  audioFila=[];
+  var pendentes=[];
+  if(audioItemAtual)pendentes.push(audioItemAtual);
+  pendentes=pendentes.concat(audioFila);
+  audioFila=[];audioItemAtual=null;
   if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
   Object.keys(audioEls).forEach(function(k){try{audioEls[k].pause()}catch(e){}});
   audioTocando=false;audioAtualInteracao=false;
+  pendentes.forEach(function(item){
+    if(cancelar){if(item.onCancel){try{item.onCancel()}catch(e){}}}
+    else{dispararInicio(item);dispararFim(item);}
+  });
 }
 /* "Boa": falta só um número pra alguma cartela em jogo. */
 function verificarBoa(){
@@ -1589,17 +1634,30 @@ function renderTV(){
   var tp=document.querySelector('#tvPrize'),pb=document.querySelector('#prizeBanner');
   if(tp&&pb){tp.textContent=pb.textContent;tp.classList.toggle('on',pb.classList.contains('on'));}
   var ta=document.querySelector('#tvAuto');
-  if(ta)ta.textContent=state.autoTimer?'⏸ Pausar':'▶ Automático';
+  if(ta){ta.textContent=state.autoAtivo?'⏸ Pausar':'▶ Automático';
+    ta.disabled=state.gameOver||state.aguardandoDecisao||state.role!=='globo';}
+  var td=document.querySelector('#tvDraw');
+  if(td)td.disabled=state.gameOver||state.aguardandoDecisao||state.spinning||state.bolaPendente!==null||state.role!=='globo';
 }
 function abrirModoTV(){
   var ov=document.querySelector('#tvOverlay');if(!ov)return;
   tvAberto=true;ov.classList.add('on');
   document.body.style.overflow='hidden';
   renderTV();manterTelaAcesa();
+  /* Tela cheia de verdade onde o aparelho permite. No iPhone o Safari
+     nao da fullscreen de elemento: o layout TV ocupa a janela inteira
+     do mesmo jeito (fallback), e a dica pede virar o celular deitado
+     pra espelhar na TV preenchendo, sem ficar quadradinho. */
   try{
     var req=ov.requestFullscreen||ov.webkitRequestFullscreen;
-    if(req){var pr=req.call(ov);if(pr&&pr.catch)pr.catch(function(){/* sem fullscreen: layout TV ocupa a janela */});}
+    if(req){
+      var pr;
+      try{pr=req.call(ov,{navigationUI:'hide'});}catch(e){pr=req.call(ov);}
+      if(pr&&pr.catch)pr.catch(function(){/* sem fullscreen: fallback ja esta na tela */});
+    }
   }catch(e){}
+  /* travar paisagem so funciona ja em tela cheia (Android); tenta de novo
+     quando o fullscreen entrar (fullscreenchange abaixo) */
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}
   track('modo_tv');
 }
@@ -1618,6 +1676,8 @@ document.addEventListener('fullscreenchange',function(){
     if(ov&&ov.classList.contains('on')&&ov.dataset.fs==='1'){ov.dataset.fs='';fecharModoTV();}
   }else if(tvAberto){
     var ov2=document.querySelector('#tvOverlay');if(ov2)ov2.dataset.fs='1';
+    try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}
+    renderTV();
   }
 });
 function sincronizarModoVelocidade(){
@@ -1873,11 +1933,11 @@ function applyRole(){
   else{try{var v=JSON.parse(localStorage.getItem('bingo.sel'));state.selectedCardIds=Array.isArray(v)?v:[]}catch{state.selectedCardIds=[]}}
   setDrawEnabled();
   renderTabs();renderCards();renderPlayers();renderPodio();updateNetUI();atualizarSuspense();
-  if(inRoom){startPolling();if(!isGlobo)netSend({type:'sync-request'})}
+  if(inRoom){state.baselineBolas=true;startPolling();if(!isGlobo)netSend({type:'sync-request'})}
   else{stopPolling();netSend({type:'sync-request'})}
 }
 function setDrawEnabled(){
-  var dis=state.gameOver||state.aguardandoDecisao||state.spinning||state.role!=='globo';
+  var dis=state.gameOver||state.aguardandoDecisao||state.spinning||state.bolaPendente!==null||state.role!=='globo';
   var b1=$('#btnDraw'),b2=$('#btnAuto');
   if(b1)b1.disabled=dis;if(b2)b2.disabled=state.gameOver||state.aguardandoDecisao||state.role!=='globo';
 }
@@ -1886,36 +1946,74 @@ const ballsEl=()=>$('#balls'),currentEl=()=>$('#current'),historyEl=()=>$('#hist
       cardsEl=()=>$('#cards'),tabsEl=()=>$('#tabs'),drawnCountEl=()=>$('#drawnCount'),
       remainingEl=()=>$('#remaining'),winnersEl=()=>$('#winners'),globeEl=()=>$('#globe');
 
-function drawNext(){
-  if(state.role!=='globo')return;
-  if(state.gameOver||state.aguardandoDecisao)return;
-  if(state.available.length===0)return;
-  state.globeFast=true;state.spinning=true;setDrawEnabled();
-  setTimeout(()=>{
-    var n=state.available.shift();
-    if(n===undefined){state.globeFast=false;state.spinning=false;setDrawEnabled();return}
-    if(state.room){sbInsertDraw(n)}
-    applyDraw(n);netSend({type:'draw',n});
-    state.globeFast=false;state.spinning=false;setDrawEnabled();
-  },900);
+function drawNext(aoTerminar){
+  if(state.role!=='globo')return false;
+  if(state.gameOver||state.aguardandoDecisao)return false;
+  if(state.bolaPendente!==null)return false; /* ja tem bola esperando a voz */
+  if(state.available.length===0)return false;
+  /* v21: a bola e escolhida, mas NAO cai, NAO grava no servidor e NAO
+     vai pros jogadores enquanto o locutor ainda esta falando a anterior.
+     Ela so aparece junto com o comeco da fala dela (onStart). */
+  var n=state.available.shift();
+  state.bolaPendente=n;
+  state.globeFast=true;state.spinning=true;setDrawEnabled();renderTV();
+  applyDraw(n,false,aoTerminar,function(){
+    /* revelacao: agora sim grava e avisa os jogadores, junto com a fala */
+    if(state.room)sbInsertDraw(n);
+    netSend({type:'draw',n:n});
+  });
+  return true;
 }
-function applyDraw(n,silencioso){
-  if(state.drawn.some(function(d){return d.n===n}))return;
+function mostrarBola(n){
   var L=letterFor(n);state.drawn.push({n:n,letter:L});
-  if(!silencioso)dropBall(n,L);
+  dropBall(n,L);
   renderCurrent(n,L);renderHistory();renderGlobeBalls();updateStats();
   if(state.autoMark)autoMarkAll(n);else renderCards();
-  checkWinners();atualizarSuspense();
-  if(!silencioso){
-    if(state.drawn.length===1)falarGravado('inicio');
-    falarNumero(n);verificarBoa();
-    if(state.drawn.length===38)falarInteracao('metade');
-    else if(state.drawn.length===65)falarInteracao('ultimas');
-    else if(state.speed<=1000&&state.drawn.length%15===0)falarInteracao('calma-robo');
+  checkWinners();atualizarSuspense();renderTV();
+}
+function applyDraw(n,silencioso,aoTerminar,aoRevelar){
+  if(state.drawn.some(function(d){return d.n===n})){
+    if(state.bolaPendente===n)state.bolaPendente=null;
+    if(aoTerminar)aoTerminar();
+    return;
   }
+  if(silencioso||!state.voiceOn){
+    /* silencioso (entrando no meio/voltando) ou locutor desligado:
+       bola cai na hora, no ritmo normal, sem esperar voz */
+    if(aoRevelar)aoRevelar();
+    mostrarBola(n);
+    if(state.bolaPendente===n)state.bolaPendente=null;
+    state.globeFast=false;state.spinning=false;setDrawEnabled();
+    if(aoTerminar)aoTerminar();
+    return;
+  }
+  state.bolaPendente=n;
+  var revelada=false;
+  falarGravado('numero-'+String(n).padStart(2,'0'),false,{
+    onStart:function(){
+      if(revelada)return;revelada=true;
+      if(aoRevelar)aoRevelar();
+      mostrarBola(n);
+      if(state.bolaPendente===n)state.bolaPendente=null;
+      state.globeFast=false;state.spinning=false;setDrawEnabled();
+      /* depois do numero, na fila: boa e interacoes (a proxima bola
+         espera a boa/bingo; interacao e cortada pelo proximo numero) */
+      verificarBoa();
+      if(state.drawn.length===38)falarInteracao('metade');
+      else if(state.drawn.length===65)falarInteracao('ultimas');
+      else if(state.speed<=1000&&state.drawn.length%15===0)falarInteracao('calma-robo');
+    },
+    onEnd:function(){if(aoTerminar)aoTerminar();},
+    onCancel:function(){
+      /* reset/sair com a bola esperando: ela nao cai no jogo novo */
+      if(state.bolaPendente===n)state.bolaPendente=null;
+      state.globeFast=false;state.spinning=false;setDrawEnabled();
+    }
+  });
 }
 function applyRemoteDraw(n,silencioso){
   if(state.drawn.some(function(d){return d.n===n}))return;
+  if(state.bolaPendente===n)return; /* ja esta esperando a voz neste aparelho */
   state.available=state.available.filter(function(x){return x!==n});
   applyDraw(n,silencioso);
 }
@@ -2380,12 +2478,40 @@ function fireConfetti(){var c=document.getElementById('confetti');c.innerHTML=''
   for(var i=0;i<120;i++){var s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.background=cl[i%cl.length];s.style.animationDelay=(Math.random()*1.5)+'s';s.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(s)}
   setTimeout(function(){c.innerHTML=''},4000)}
 
-function startAuto(){if(state.role!=='globo')return;if(state.gameOver||state.aguardandoDecisao)return;if(state.autoTimer)return;$('#btnAuto').textContent='⏸ Pausar';var tick=function(){drawNext();state.autoTimer=setTimeout(tick,state.speed)};tick()}
-function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);state.autoTimer=null;var b=$('#btnAuto');if(b)b.textContent='▶ Automático'}
-function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
+function startAuto(){
+  if(state.role!=='globo')return;
+  if(state.gameOver||state.aguardandoDecisao)return;
+  if(state.autoAtivo)return;
+  state.autoAtivo=true;
+  $('#btnAuto').textContent='⏸ Pausar';renderTV();
+  /* v21: o relogio conta a partir da QUEDA da bola. Se a fala (numero,
+     boa, bingo) dura mais que a velocidade — turbo de 1s, por exemplo —
+     a proxima bola so e pedida quando a fala do numero termina, e mesmo
+     assim ela espera qualquer fala restante pra cair junto com a voz. */
+  var tick=function(){
+    state.autoTimer=null;
+    if(state.role!=='globo'||state.gameOver||state.aguardandoDecisao){pauseAuto();renderTV();return;}
+    var caiuEm=null;
+    var ok=drawNext(function(){
+      var espera=Math.max(0,state.speed-(caiuEm?Date.now()-caiuEm:0));
+      if(state.autoAtivo&&state.autoTimer===null&&!state.gameOver&&!state.aguardandoDecisao)
+        state.autoTimer=setTimeout(tick,espera);
+      renderTV();
+    });
+    caiuEm=Date.now();
+    if(!ok){
+      /* bola anterior ainda esperando a voz ou jogo pausado: tenta de novo */
+      if(state.autoAtivo&&!state.gameOver&&!state.aguardandoDecisao)state.autoTimer=setTimeout(tick,400);
+      else{pauseAuto();renderTV();}
+    }
+  };
+  state.autoTimer=setTimeout(tick,0);
+}
+function pauseAuto(){state.autoAtivo=false;if(state.autoTimer)clearTimeout(state.autoTimer);state.autoTimer=null;var b=$('#btnAuto');if(b)b.textContent='▶ Automático';renderTV()}
+function toggleAuto(){state.autoAtivo?pauseAuto():startAuto()}
 function doReset(broadcast){
   if(broadcast===undefined)broadcast=true;
-  pauseAuto();pararVoz();boaAnunciada={};reacoesJanela=[];celebradosV17={};celebradosInit=false;state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
+  pauseAuto();pararVoz(true);state.bolaPendente=null;state.spinning=false;state.globeFast=false;boaAnunciada={};reacoesJanela=[];celebradosV17={};celebradosInit=false;state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
   state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
   state.podio=[];state.aguardandoDecisao=false;
   try{localStorage.removeItem('bingo.pendingMarks');localStorage.removeItem('bingo.pendingDraws');}catch(e){}
@@ -2741,10 +2867,11 @@ function pollOnce(){
   return sbGet('bingo_draws?room_id=eq.'+encodeURIComponent(code)+'&order=ordem.asc&select=n,letter,ordem')
     .then(function(draws){
       setNetUI(true);
-      var novos=(draws||[]).filter(function(d){return !state.drawn.some(function(x){return x.n===d.n})});
+      var novos=(draws||[]).filter(function(d){return state.bolaPendente!==d.n&&!state.drawn.some(function(x){return x.n===d.n})});
       /* entrando no meio do jogo: aplica as antigas em silencio,
          so a ultima bola fala (antes falava todas de uma vez) */
-      novos.forEach(function(d,i){applyRemoteDraw(d.n,i<novos.length-1)});
+      novos.forEach(function(d,i){applyRemoteDraw(d.n,state.baselineBolas||i<novos.length-1)});
+      state.baselineBolas=false;
       return sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=status,winner_name,winner_card_id,win_mode,speed');
     })
     .then(function(rows){
@@ -3150,7 +3277,7 @@ window.addEventListener('DOMContentLoaded',function(){
   $('#switchRole').onclick=function(){leaveRoom({openJoin:false})};
   $('#btnLeaveRoom').onclick=function(){leaveRoom({openJoin:false})}; /* sair: tela inicial limpa */
   $('#btnDraw').onclick=function(){if(!state.spinning)comContagem(drawNext)};
-  $('#btnAuto').onclick=function(){if(state.autoTimer)pauseAuto();else comContagem(startAuto)};
+  $('#btnAuto').onclick=function(){if(state.autoAtivo)pauseAuto();else comContagem(startAuto)};
   $('#btnReset').onclick=pedirReset;
   var brr=$('#btnResetRoom');if(brr)brr.onclick=pedirReset;
   var brp=$('#btnResetPodio');if(brp)brp.onclick=pedirReset;
@@ -3174,16 +3301,16 @@ window.addEventListener('DOMContentLoaded',function(){
     state.voiceOn=!state.voiceOn;
     localStorage.setItem('bingo.voiceOn',state.voiceOn?'1':'0');
     $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
+    if(state.voiceOn)falarGravado('mk-bingos');
+    else pararVoz(); /* desligar libera a bola pendente na hora */
+  };
   var bp=$('#btnPrize');if(bp)bp.onclick=anunciarPremio;
   var pi=$('#prizeInput');if(pi)pi.addEventListener('keydown',function(e){if(e.key==='Enter')anunciarPremio()});
   var btv=$('#btnTV');if(btv)btv.onclick=abrirModoTV;
   var tvx=$('#tvExit');if(tvx)tvx.onclick=fecharModoTV;
   var tvd=$('#tvDraw');if(tvd)tvd.onclick=function(){if(!state.spinning)comContagem(drawNext)};
-  var tva=$('#tvAuto');if(tva)tva.onclick=function(){if(state.autoTimer){pauseAuto();renderTV();}else comContagem(startAuto)};
+  var tva=$('#tvAuto');if(tva)tva.onclick=function(){if(state.autoAtivo){pauseAuto();renderTV();}else comContagem(startAuto)};
   document.querySelectorAll('[data-react]').forEach(function(b){b.onclick=function(){enviarReacao(b.getAttribute('data-react'))}});
-    if(state.voiceOn)falarGravado('mk-bingos');
-    else pararVoz();
-  };
   $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
   $('#btnCopyCode').onclick=function(){
     var code=state.room?state.room.id:'';
@@ -3260,7 +3387,8 @@ window.addEventListener('DOMContentLoaded',function(){
       <li>Ao sair, volte com a mesma cartela ou gere outra, se desejar.</li>
       <li>Acompanhe o ranking ao vivo: acertos, linhas e a BOA valem pontos de diversão.</li>
       <li>Use as reações rápidas para torcer junto com a sala.</li>
-      <li>Orador: toque em “Modo TV” para compartilhar em tela cheia numa TV.</li>
+      <li>Orador: toque em “Modo TV” para compartilhar em tela cheia numa TV (vire o celular deitado).</li>
+      <li>A bola só cai junto com a voz chamando ela: se o locutor ainda está falando, a próxima bola espera. No turbo, quem manda no ritmo é a voz.</li>
       <li>Crie seu grupo com nome próprio: o sistema gera o código e a turma entra com ele.</li>
       <li>Quem bater leva o 1º lugar; o orador escolhe continuar jogando pelo 2º e 3º lugar ou parar aqui. Quem já está no pódio continua no grupo, só não disputa as próximas colocações.</li>
       <li>Orador: “Resetar jogo pra todo mundo” zera bolas, marcações e pódio mantendo grupo, jogadores e cartelas — ninguém sai. Antes da primeira bola do novo jogo, cada jogador pode trocar a própria cartela; depois que o sorteio recomeça, a troca trava.</li>
