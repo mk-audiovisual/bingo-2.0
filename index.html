@@ -442,7 +442,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v15</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v16</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -453,7 +453,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v15 — Entrar no sistema</h1>
+    <h1>MK Bingos v16 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -481,7 +481,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v15</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v16</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -543,7 +543,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v15</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v16</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -615,8 +615,8 @@ try{obs=new MutationObserver(function(){tentar()});
         <label><input type="checkbox" id="autoMark" /> Marcar automaticamente</label>
       </div>
       <div class="row voiceRow" style="margin-top:12px">
-        <label>🎙 Voz do locutor</label>
-        <select id="voiceSelect" title="Escolha a voz mais natural do aparelho"></select>
+        <label>🎙 Locutor</label>
+        <span id="voiceStatus" style="font-size:14px;opacity:.92">Voz gravada do Claudinho, com as gírias tradicionais do bingo</span>
       </div>
     </section>
 
@@ -979,50 +979,119 @@ if(bc){bc.onmessage=(e)=>{const m=e.data;
 const $=s=>document.querySelector(s);
 function track(ev){try{window.__mkTrackUso&&window.__mkTrackUso(ev)}catch(e){}}
 
-/* ---------- Locutor: a voz mais humana que o aparelho tiver ---------- */
-function scoreVoice(v){
-  var name=(v.name||'')+' '+(v.voiceURI||'');
-  var s=0;
-  if(/^pt[-_]BR/i.test(v.lang))s+=6;else if(/^pt/i.test(v.lang))s+=2;else return -100;
-  if(/google/i.test(name))s+=10;
-  if(/natural|neural/i.test(name))s+=8;
-  if(/online/i.test(name))s+=4;
-  if(/microsoft/i.test(name))s+=3;
-  if(/desktop/i.test(name))s-=6;
-  if(/compact/i.test(name))s-=4;
-  return s;
+/* ---------- Locutor: voz GRAVADA do Claudinho, com gírias do bingo (v16) ----------
+   Nada de voz do aparelho: todos os trechos moram num arquivo só,
+   audio-voz.mp3 (sprite), e o mapa abaixo diz onde cada número/evento
+   começa e quanto dura. Se o áudio falhar, avisa na tela — não volta
+   pra voz do aparelho. */
+var AUDIO_SPRITE='audio-voz.mp3';
+var AUDIO_MAPA={
+'numero-01':[0.0,2.942],'numero-02':[3.172,3.422],'numero-03':[6.824,3.662],'numero-04':[10.716,4.222],'numero-05':[15.168,3.262],
+'numero-06':[18.66,3.262],'numero-07':[22.152,3.142],'numero-08':[25.524,3.022],'numero-09':[28.776,3.382],'numero-10':[32.388,3.102],
+'numero-11':[35.72,3.222],'numero-12':[39.172,2.982],'numero-13':[42.385,4.622],'numero-14':[47.237,2.422],'numero-15':[49.889,3.662],
+'numero-16':[53.781,2.542],'numero-17':[56.553,2.462],'numero-18':[59.245,3.502],'numero-19':[62.977,2.782],'numero-20':[65.989,2.782],
+'numero-21':[69.001,2.662],'numero-22':[71.893,4.222],'numero-23':[76.345,2.342],'numero-24':[78.917,3.782],'numero-25':[82.929,3.502],
+'numero-26':[86.661,2.462],'numero-27':[89.353,2.422],'numero-28':[92.005,2.822],'numero-29':[95.057,2.702],'numero-30':[97.989,2.742],
+'numero-31':[100.961,3.462],'numero-32':[104.653,2.662],'numero-33':[107.545,3.622],'numero-34':[111.397,2.782],'numero-35':[114.409,2.502],
+'numero-36':[117.141,2.622],'numero-37':[119.993,2.742],'numero-38':[122.966,2.742],'numero-39':[125.938,2.862],'numero-40':[129.03,4.462],
+'numero-41':[133.722,2.462],'numero-42':[136.414,2.742],'numero-43':[139.386,2.742],'numero-44':[142.358,4.822],'numero-45':[147.41,4.222],
+'numero-46':[151.862,2.862],'numero-47':[154.954,2.782],'numero-48':[157.966,2.622],'numero-49':[160.818,2.582],'numero-50':[163.63,3.422],
+'numero-51':[167.282,3.342],'numero-52':[170.854,4.462],'numero-53':[175.546,3.022],'numero-54':[178.798,2.982],'numero-55':[182.01,3.742],
+'numero-56':[185.982,3.062],'numero-57':[189.274,2.862],'numero-58':[192.366,2.942],'numero-59':[195.538,3.062],'numero-60':[198.83,3.542],
+'numero-61':[202.602,2.462],'numero-62':[205.295,2.942],'numero-63':[208.467,2.982],'numero-64':[211.679,3.062],'numero-65':[214.971,2.822],
+'numero-66':[218.023,5.502],'numero-67':[223.755,2.702],'numero-68':[226.687,2.582],'numero-69':[229.499,4.342],'numero-70':[234.071,3.582],
+'numero-71':[237.883,2.582],'numero-72':[240.695,2.782],'numero-73':[243.707,2.942],'numero-74':[246.879,2.822],'numero-75':[249.931,4.182],
+'inicio':[254.343,4.902],'bingo':[259.475,4.222],'linha':[263.927,2.942],'boa':[267.099,4.262],'mk-bingos':[271.591,3.142]
+};
+var audioFila=[],audioTocando=false,audioEl=null,audioTimer=null,boaAnunciada={},audioGeracao=0;
+function garantirAudio(){
+  if(!audioEl){audioEl=new Audio();audioEl.preload='auto';audioEl.src=AUDIO_SPRITE;}
+  return audioEl;
 }
-function bestPtVoice(){
-  if(!('speechSynthesis'in window))return null;
-  var vs=speechSynthesis.getVoices()||[];
-  var best=null,bestScore=-100;
-  vs.forEach(function(v){var s=scoreVoice(v);if(s>bestScore){bestScore=s;best=v}});
-  return bestScore>0?best:(vs.find(function(v){return /^pt/i.test(v.lang)})||null);
+function preCarregarAudios(){
+  if(window.__mkAudioPre)return;window.__mkAudioPre=1;
+  try{garantirAudio();audioEl.load();}catch(e){}
 }
-function fillVoiceSelect(){
-  var sel=$('#voiceSelect');if(!sel||!('speechSynthesis'in window))return;
-  var vs=(speechSynthesis.getVoices()||[]).filter(function(v){return /^pt/i.test(v.lang)});
-  if(!vs.length){sel.innerHTML='<option value="">Sem voz em português neste aparelho</option>';return}
-  var cur=state.voiceName;
-  sel.innerHTML=vs.map(function(v){
-    var sc=scoreVoice(v);
-    var tag=sc>=14?' ★ mais natural':'';
-    return '<option value="'+escHtml(v.name)+'"'+(v.name===cur?' selected':'')+'>'+escHtml(v.name)+' ('+escHtml(v.lang)+')'+tag+'</option>';
-  }).join('');
-  if(!cur){var b=bestPtVoice();if(b){state.voiceName=b.name;localStorage.setItem('bingo.voiceName',b.name);sel.value=b.name}}
+function avisoAudio(msg){var el=document.querySelector('#voiceStatus');if(el)el.textContent=msg;}
+function tocarProximo(){
+  if(audioTocando)return;
+  var nome=audioFila.shift();if(!nome)return;
+  var trecho=AUDIO_MAPA[nome];
+  if(!trecho){tocarProximo();return;}
+  audioTocando=true;
+  var geracao=++audioGeracao;
+  var a=garantirAudio();
+  var inicio=trecho[0],duracao=trecho[1];
+  function fim(){
+    if(geracao!==audioGeracao)return;
+    audioGeracao++;
+    if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
+    try{a.pause();}catch(e){}
+    audioTocando=false;tocarProximo();
+  }
+  a.onended=fim;
+  a.ontimeupdate=function(){if(a.currentTime>=inicio+duracao)fim();};
+  a.onerror=function(){
+    if(geracao!==audioGeracao)return;
+    avisoAudio('⚠️ Não consegui tocar o áudio gravado. Na primeira abertura precisa de internet pra baixar a voz.');
+    fim();
+  };
+  try{a.currentTime=inicio;}catch(e){}
+  try{a.playbackRate=1.1;}catch(e){}
+  audioTimer=setTimeout(fim,duracao/1.1*1000+120);
+  var p=null;try{p=a.play();}catch(e){}
+  if(p&&p.catch)p.catch(function(){
+    if(geracao!==audioGeracao)return;
+    audioGeracao++;
+    if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
+    audioTocando=false;audioFila=[];
+    avisoAudio('⚠️ Toque em 🔊 Locutor para liberar o som gravado neste aparelho.');
+  });
 }
-function speak(t){
-  if(!state.voiceOn||!('speechSynthesis'in window))return;
-  try{
-    var u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.95;
-    var vs=speechSynthesis.getVoices()||[];
-    var v=vs.find(function(x){return x.name===state.voiceName})||bestPtVoice();
-    if(v)u.voice=v;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
+function falarGravado(nome){
+  if(!state.voiceOn)return;
+  preCarregarAudios();
+  /* Modo turbo: se atrasar, pula os números velhos da fila (mantém eventos). */
+  if(audioFila.length>=3)audioFila=audioFila.filter(function(x){return x.indexOf('numero-')!==0;});
+  audioFila.push(nome);tocarProximo();
 }
-if('speechSynthesis'in window){
-  try{speechSynthesis.onvoiceschanged=function(){fillVoiceSelect()}}catch(e){}
+function falarNumero(n){falarGravado('numero-'+String(n).padStart(2,'0'));}
+function pararVoz(){
+  audioGeracao++;
+  audioFila=[];
+  if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
+  if(audioEl){try{audioEl.pause();}catch(e){}}
+  audioTocando=false;
+}
+/* "Boa": falta só um número pra alguma cartela em jogo. */
+function verificarBoa(){
+  if(state.gameOver||!state.voiceOn)return;
+  var ids=(state.selectedCardIds||[]).slice();
+  if(state.userCardId&&ids.indexOf(state.userCardId)<0)ids.push(state.userCardId);
+  if(!ids.length)return;
+  var drawn=new Set(state.drawn.map(function(d){return d.n;}));
+  for(var i=0;i<ids.length;i++){
+    var card=getCard(ids[i]);if(!card||state.winners.includes(ids[i]))continue;
+    var faltam=null;
+    if(state.winMode==='full'){
+      var f=card.grid.flat().filter(function(v){return v!=='FREE'&&!drawn.has(v);});
+      if(f.length===1)faltam=f[0];
+    }else{
+      var linhas=[];
+      for(var r=0;r<5;r++)linhas.push(card.grid[r]);
+      for(var c=0;c<5;c++)linhas.push([0,1,2,3,4].map(function(r){return card.grid[r][c];}));
+      linhas.push([0,1,2,3,4].map(function(k){return card.grid[k][k];}));
+      linhas.push([0,1,2,3,4].map(function(k){return card.grid[k][4-k];}));
+      for(var j=0;j<linhas.length;j++){
+        var fl=linhas[j].filter(function(v){return v!=='FREE'&&!drawn.has(v);});
+        if(fl.length===1){faltam=fl[0];break;}
+      }
+    }
+    if(faltam!==null){
+      var chave=ids[i]+':'+faltam;
+      if(!boaAnunciada[chave]){boaAnunciada[chave]=1;falarGravado('boa');return;}
+    }
+  }
 }
 
 /* ---------- Globo 3D ---------- */
@@ -1260,7 +1329,7 @@ function applyDraw(n,silencioso){
   renderCurrent(n,L);renderHistory();renderGlobeBalls();updateStats();
   if(state.autoMark)autoMarkAll(n);else renderCards();
   checkWinners();
-  if(!silencioso)speak(L+', '+n);
+  if(!silencioso){if(state.drawn.length===1)falarGravado('inicio');falarNumero(n);verificarBoa();}
 }
 function applyRemoteDraw(n,silencioso){
   if(state.drawn.some(function(d){return d.n===n}))return;
@@ -1465,7 +1534,7 @@ function announceWin(id,winnerName){
   pauseAuto();
   var card=getCard(id);
   var nome=winnerName||('Cartela '+id);
-  speak('Parabéns, '+nome+', você é o vencedor!');
+  falarGravado(state.winMode==='line'?'linha':'bingo');
   var marks=state.marks[id]||new Set(['FREE']);var ds=new Set(state.drawn.map(function(d){return d.n}));
   card.grid.flat().forEach(function(v){if(v!=='FREE'&&ds.has(v))marks.add(v)});
   var wb=$('#winBox');
@@ -1502,7 +1571,7 @@ function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);st
 function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
 function doReset(broadcast){
   if(broadcast===undefined)broadcast=true;
-  pauseAuto();state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
+  pauseAuto();pararVoz();boaAnunciada={};state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
   state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
   var gb=$('#gameOverBanner');if(gb)gb.classList.remove('on');
   state.selectedCardIds.forEach(function(id){state.marks[id]=new Set(['FREE'])});saveMarks();
@@ -1995,7 +2064,7 @@ function buildCardPicker(){var el=$('#cardPickerGrid');el.innerHTML='';
 window.addEventListener('DOMContentLoaded',function(){
   buildCardPicker();
   buildJoinPickGrid();
-  fillVoiceSelect();
+  preCarregarAudios();
   var params=new URLSearchParams(location.search);
   var salaParam=params.get('sala')||'';
   if(salaParam){var rc=$('#roomCode');if(rc)rc.value=normalizeRoomCode(salaParam)}
@@ -2041,14 +2110,10 @@ window.addEventListener('DOMContentLoaded',function(){
     state.voiceOn=!state.voiceOn;
     localStorage.setItem('bingo.voiceOn',state.voiceOn?'1':'0');
     $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
-    if(state.voiceOn)speak('MK Bingos');
-    else{try{speechSynthesis.cancel()}catch(e){}}
+    if(state.voiceOn)falarGravado('mk-bingos');
+    else pararVoz();
   };
   $('#btnVoice').textContent=state.voiceOn?'🔊 Locutor: on':'🔇 Locutor: off';
-  $('#voiceSelect').onchange=function(e){
-    state.voiceName=e.target.value;localStorage.setItem('bingo.voiceName',state.voiceName);
-    speak('MK Bingos');
-  };
   $('#btnCopyCode').onclick=function(){
     var code=state.room?state.room.id:'';
     var done=function(){var b=$('#btnCopyCode');b.textContent='✅ Copiado!';setTimeout(function(){b.textContent='📋 Copiar código'},1500)};
