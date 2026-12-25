@@ -353,7 +353,7 @@ footer b{color:#f5d76e}
   .roleBox{max-width:880px}.roleCard{min-height:196px}
 }
 
-/* ===== v17: pontos, ranking, suspense, reações ===== */
+/* ===== v18: pontos, ranking, suspense, reações ===== */
 .prizeBanner{display:none;width:100%;text-align:center;background:linear-gradient(135deg,#ffd166,#ef476f);color:#0b1020;border-radius:16px;padding:12px 16px;font-weight:900;font-size:18px;box-shadow:0 14px 34px -12px rgba(239,71,111,.65)}
 .prizeBanner.on{display:block}
 .boaBanner{display:none;width:100%;text-align:center;border-radius:16px;padding:12px 16px;font-weight:900;font-size:20px;color:#0b1020;background:linear-gradient(135deg,#06d6a0,#ffd166);animation:boaPulsa .7s ease-in-out infinite alternate}
@@ -390,7 +390,7 @@ footer b{color:#f5d76e}
 .prizeRow input{flex:1;min-width:180px}
 @media(prefers-reduced-motion:reduce){.boaBanner,.boaTag,.current .ball.pop,#countNum{animation:none}}
 
-/* ===== v17: MODO TV (orador, tela cheia paisagem pra compartilhar) ===== */
+/* ===== v18: MODO TV (orador, tela cheia paisagem pra compartilhar) ===== */
 .winOverlay{z-index:150}.confetti{z-index:160}
 #tvOverlay{position:fixed;inset:0;z-index:125;display:none;width:100dvw;height:100dvh;overflow:hidden;color:var(--text);
   background:radial-gradient(1100px 620px at 82% -10%,#2a1554 0%,transparent 60%),radial-gradient(900px 560px at -8% 112%,#123a5e 0%,transparent 60%),#070b1a;
@@ -537,7 +537,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v17</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v18</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -548,7 +548,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v17 — Entrar no sistema</h1>
+    <h1>MK Bingos v18 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -576,7 +576,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v17</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v18</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -611,13 +611,37 @@ try{obs=new MutationObserver(function(){tentar()});
       </div>
     </div>
 
-    <div id="entryExtras" style="text-align:center;margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button class="ghost" id="btnToggleGroups" type="button" style="font-size:13px">👥 Grupos neste aparelho</button>
+    <div class="joinForm" id="createGroupForm">
+      <h3 style="text-align:center">🎱 Criar meu grupo de bingo</h3>
+      <p class="sub" style="text-align:center;margin:8px 0">Dê um nome pro seu grupo. O sistema gera o código, você passa o código pra turma e todo mundo entra e joga junto.</p>
+      <label for="groupName">Nome do grupo</label>
+      <input type="text" id="groupName" placeholder="Ex.: Claudinho" maxlength="30" autocomplete="off">
+      <div class="err" id="createGroupErr"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="gold" id="btnCreateGroup" type="button" style="flex:1">➕ Criar grupo e gerar código</button>
+        <button class="ghost" id="btnCreateGroupBack" type="button">Voltar</button>
+      </div>
     </div>
-    <div id="entryGroups" style="display:none;margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px">
-      <strong>👥 Grupos gerados neste aparelho</strong>
-      <div id="entryGroupsList"><div class="sub" style="margin-top:8px">Nenhum grupo gerado ainda neste aparelho.</div></div>
-      <button class="gold" id="btnNewGroupEntry" type="button" style="margin-top:12px;width:100%">➕ Gerar um grupo novo (orador)</button>
+
+    <div id="entryExtras" style="text-align:center;margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="ghost" id="btnOwnerArea" type="button" style="font-size:13px">🔐 Área do dono</button>
+    </div>
+    <div id="ownerArea" style="display:none;margin-top:18px;background:rgba(0,0,0,.25);border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:16px;text-align:left">
+      <strong>🔐 Área do dono — grupos/salas criados</strong>
+      <div id="ownerLogin">
+        <p class="sub" style="margin:8px 0">Entre com o login da Central (administrador) para ver e apagar salas antigas.</p>
+        <input type="text" id="ownerUser" placeholder="Login da Central" autocomplete="username" autocapitalize="off" style="margin-bottom:8px">
+        <input type="password" id="ownerPass" placeholder="Senha" autocomplete="current-password">
+        <div class="err" id="ownerErr"></div>
+        <button class="gold" id="btnOwnerLogin" type="button" style="margin-top:10px;width:100%">Entrar na área do dono</button>
+      </div>
+      <div id="ownerPanel" style="display:none">
+        <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">
+          <button class="ghost" id="btnOwnerRefresh" type="button">↻ Atualizar lista</button>
+          <button class="ghost" id="btnOwnerCleanOld" type="button">🧹 Apagar salas com +48h</button>
+        </div>
+        <div id="ownerRoomsList"><div class="sub">Carregando salas...</div></div>
+      </div>
     </div>
 
     <footer class="mk-entry-footer">Desenvolvido por <b>Claudinho Maceió</b></footer>
@@ -638,7 +662,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v17</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v18</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -672,7 +696,7 @@ try{obs=new MutationObserver(function(){tentar()});
   <aside class="right">
     <section class="panel" id="roomPanel" style="display:none">
       <div class="roomBox">
-        <div class="sub2">Código do grupo — passe para os jogadores</div>
+        <div class="sub2"><span id="groupNameBig">Seu grupo</span> · código — passe para os jogadores</div>
         <div class="code" id="roomCodeBig">—</div>
         <div id="localRoomWarn" style="display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,180,0,.15);border:1px solid rgba(255,180,0,.55);color:#ffd166;font-size:14px;line-height:1.45">⚠️ <b>Modo local: sem internet, os jogadores não conseguem entrar nesta sala.</b> Assim que a internet voltar, a sala é criada automaticamente com este mesmo código e este aviso some.</div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
@@ -681,9 +705,9 @@ try{obs=new MutationObserver(function(){tentar()});
         </div>
       </div>
       <div id="groupsBox" style="margin-top:14px">
-        <strong>👥 Grupos gerados neste aparelho</strong>
-        <div id="groupsList"><div class="sub" style="margin-top:8px">Nenhum grupo ainda.</div></div>
-        <button class="gold" id="btnNewGroup" type="button" style="margin-top:10px;width:100%">➕ Gerar outro grupo</button>
+        <button class="gold" id="btnNewGroup" type="button" style="width:100%">➕ Criar outro grupo</button>
+        <button class="ghost" id="btnEndClean" type="button" style="margin-top:8px;width:100%;border-color:rgba(239,71,111,.6);color:#ff8fab">🏁 Encerrar jogo e limpar</button>
+        <div class="sub" style="margin-top:6px;font-size:12px">Encerrar apaga esta sala, jogadores, bolas e reações do servidor, pra não ocupar espaço.</div>
       </div>
       <div style="margin-top:14px"><strong>Jogadores no grupo (<span id="playerCount">0</span>)</strong>
         <div class="playersList" id="playersList"><div class="sub">Ninguém entrou ainda. Passe o código da sala.</div></div>
@@ -731,7 +755,20 @@ try{obs=new MutationObserver(function(){tentar()});
       </div>
       <div class="row voiceRow" style="margin-top:12px">
         <label>🎙 Locutor</label>
-        <span id="voiceStatus" style="font-size:14px;opacity:.92">Voz gravada do Claudinho, com as gírias tradicionais do bingo</span>
+        <span id="voiceStatus" style="font-size:14px;opacity:.92">Voz gravada do Claudinho, com gírias e interação com a turma</span>
+      </div>
+      <div id="panelFalarTurma" style="display:none;margin-top:10px">
+        <strong style="font-size:14px">🗣 Falar com a turma</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="ghost" type="button" data-falar="falar-boa-noite">Boa noite, turma!</button>
+          <button class="ghost" type="button" data-falar="falar-preparados">Preparados?</button>
+          <button class="ghost" type="button" data-falar="falar-calma">Calma, turma!</button>
+          <button class="ghost" type="button" data-falar="falar-mao-boa">Quem tá na boa?</button>
+          <button class="ghost" type="button" data-falar="falar-parabens">Parabéns, campeão!</button>
+          <button class="ghost" type="button" data-falar="falar-sorte">Boa sorte!</button>
+          <button class="ghost" type="button" data-falar="falar-silencio">Silêncio... suspense!</button>
+          <button class="ghost" type="button" data-falar="falar-bora">Bora, turma!</button>
+        </div>
       </div>
     </section>
 
@@ -1097,7 +1134,8 @@ const state={
   players:[],playerMarks:{},playerNames:{},claimed:false,
   globeAngle:0,globePts:[],globeEls:[],globeFast:false,
   voiceOn:localStorage.getItem('bingo.voiceOn')!=='0',
-  voiceName:localStorage.getItem('bingo.voiceName')||'',fullCardId:null,announced:{},polling:false
+  voiceName:localStorage.getItem('bingo.voiceName')||'',fullCardId:null,announced:{},polling:false,
+  groupName:localStorage.getItem('bingo.groupName')||''
 };
 
 const bc=('BroadcastChannel'in window)?new BroadcastChannel('bingo-room'):null;
@@ -1115,12 +1153,14 @@ if(bc){bc.onmessage=(e)=>{const m=e.data;
 const $=s=>document.querySelector(s);
 function track(ev){try{window.__mkTrackUso&&window.__mkTrackUso(ev)}catch(e){}}
 
-/* ---------- Locutor: voz GRAVADA do Claudinho, com gírias do bingo (v17) ----------
+/* ---------- Locutor: voz GRAVADA do Claudinho, com gírias do bingo (v18) ----------
    Nada de voz do aparelho: todos os trechos moram num arquivo só,
    audio-voz.mp3 (sprite), e o mapa abaixo diz onde cada número/evento
    começa e quanto dura. Se o áudio falhar, avisa na tela — não volta
    pra voz do aparelho. */
 var AUDIO_SPRITE='audio-voz.mp3';
+var AUDIO_SPRITE_INTERACAO='audio-interacao.mp3';
+var AUDIO_MAPA_INTERACAO={'abertura-turma':[0.12,5.16],'valendo':[5.63,2.44],'boa-oxente':[8.42,3.2],'boa-coracao':[11.97,3.32],'linha-visse':[15.64,3.16],'bingo-variacao':[19.15,3.0],'reacao-animada':[22.5,3.16],'reacao-zoacao':[26.01,4.04],'calma-robo':[30.4,3.36],'metade':[34.11,4.2],'ultimas':[38.66,3.4],'falar-boa-noite':[42.41,3.2],'falar-preparados':[45.96,3.16],'falar-calma':[49.47,3.36],'falar-mao-boa':[53.18,2.48],'falar-parabens':[56.01,3.36],'falar-sorte':[59.72,4.56],'falar-silencio':[64.63,2.84],'falar-bora':[67.82,3.0]};
 var AUDIO_MAPA={
 'numero-01':[0.0,2.942],'numero-02':[3.172,3.422],'numero-03':[6.824,3.662],'numero-04':[10.716,4.222],'numero-05':[15.168,3.262],
 'numero-06':[18.66,3.262],'numero-07':[22.152,3.142],'numero-08':[25.524,3.022],'numero-09':[28.776,3.382],'numero-10':[32.388,3.102],
@@ -1139,31 +1179,35 @@ var AUDIO_MAPA={
 'numero-71':[237.883,2.582],'numero-72':[240.695,2.782],'numero-73':[243.707,2.942],'numero-74':[246.879,2.822],'numero-75':[249.931,4.182],
 'inicio':[254.343,4.902],'bingo':[259.475,4.222],'linha':[263.927,2.942],'boa':[267.099,4.262],'mk-bingos':[271.591,3.142]
 };
-var audioFila=[],audioTocando=false,audioEl=null,audioTimer=null,boaAnunciada={},audioGeracao=0;
-function garantirAudio(){
-  if(!audioEl){audioEl=new Audio();audioEl.preload='auto';audioEl.src=AUDIO_SPRITE;}
+var audioFila=[],audioTocando=false,audioEl=null,audioEls={},audioTimer=null,boaAnunciada={},audioGeracao=0,audioAtualInteracao=false,boaVariacao=0,bingoVariacao=0,linhaVariacao=0,reacoesJanela=[],ultimoComentarioReacao=0,ultimaLinhaFalada=0;
+function garantirAudio(interacao){
+  var chave=interacao?'interacao':'principal';
+  if(!audioEls[chave]){var a=new Audio();a.preload='auto';a.src=interacao?AUDIO_SPRITE_INTERACAO:AUDIO_SPRITE;audioEls[chave]=a;}
+  audioEl=audioEls[chave];
   return audioEl;
 }
 function preCarregarAudios(){
   if(window.__mkAudioPre)return;window.__mkAudioPre=1;
-  try{garantirAudio();audioEl.load();}catch(e){}
+  try{garantirAudio(false).load();garantirAudio(true).load();}catch(e){}
 }
 function avisoAudio(msg){var el=document.querySelector('#voiceStatus');if(el)el.textContent=msg;}
 function tocarProximo(){
   if(audioTocando)return;
-  var nome=audioFila.shift();if(!nome)return;
-  var trecho=AUDIO_MAPA[nome];
+  var item=audioFila.shift();if(!item)return;
+  var nome=typeof item==='string'?item:item.nome;
+  var interacao=typeof item==='object'&&!!item.interacao;
+  var trecho=interacao?AUDIO_MAPA_INTERACAO[nome]:(AUDIO_MAPA[nome]||AUDIO_MAPA_INTERACAO[nome]);
   if(!trecho){tocarProximo();return;}
-  audioTocando=true;
+  audioTocando=true;audioAtualInteracao=interacao;
   var geracao=++audioGeracao;
-  var a=garantirAudio();
+  var a=garantirAudio(interacao||!AUDIO_MAPA[nome]);
   var inicio=trecho[0],duracao=trecho[1];
   function fim(){
     if(geracao!==audioGeracao)return;
     audioGeracao++;
     if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
     try{a.pause();}catch(e){}
-    audioTocando=false;tocarProximo();
+    audioTocando=false;audioAtualInteracao=false;tocarProximo();
   }
   a.onended=fim;
   a.ontimeupdate=function(){if(a.currentTime>=inicio+duracao)fim();};
@@ -1180,24 +1224,42 @@ function tocarProximo(){
     if(geracao!==audioGeracao)return;
     audioGeracao++;
     if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
-    audioTocando=false;audioFila=[];
+    audioTocando=false;audioAtualInteracao=false;audioFila=[];
     avisoAudio('⚠️ Toque em 🔊 Locutor para liberar o som gravado neste aparelho.');
   });
 }
-function falarGravado(nome){
+/* Prioridade: número/evento do jogo SEMPRE na frente da interação.
+   Interação atrasada é pulada (nunca atrasa o sorteio, nem no turbo);
+   se um número chega enquanto uma interação toca, ela é interrompida. */
+function falarGravado(nome,interacao){
   if(!state.voiceOn)return;
   preCarregarAudios();
-  /* Modo turbo: se atrasar, pula os números velhos da fila (mantém eventos). */
-  if(audioFila.length>=3)audioFila=audioFila.filter(function(x){return x.indexOf('numero-')!==0;});
-  audioFila.push(nome);tocarProximo();
+  if(interacao){
+    if(audioFila.length>=2)return; /* fila ocupada: pula a interação */
+    if(audioFila.some(function(x){return x.interacao}))return; /* uma por vez na fila */
+    audioFila.push({nome:nome,interacao:true});tocarProximo();return;
+  }
+  if(audioFila.length>=3)audioFila=audioFila.filter(function(x){return !x.interacao&&x.nome.indexOf('numero-')!==0;});
+  var pos=audioFila.findIndex(function(x){return x.interacao});
+  if(pos<0)audioFila.push({nome:nome,interacao:false});
+  else audioFila.splice(pos,0,{nome:nome,interacao:false});
+  if(audioTocando&&audioAtualInteracao){
+    /* número chegou: corta a interação e chama o número já */
+    audioGeracao++;
+    if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
+    Object.keys(audioEls).forEach(function(k){try{audioEls[k].pause()}catch(e){}});
+    audioTocando=false;audioAtualInteracao=false;
+  }
+  tocarProximo();
 }
+function falarInteracao(nome){falarGravado(nome,true);}
 function falarNumero(n){falarGravado('numero-'+String(n).padStart(2,'0'));}
 function pararVoz(){
   audioGeracao++;
   audioFila=[];
   if(audioTimer){clearTimeout(audioTimer);audioTimer=null;}
-  if(audioEl){try{audioEl.pause();}catch(e){}}
-  audioTocando=false;
+  Object.keys(audioEls).forEach(function(k){try{audioEls[k].pause()}catch(e){}});
+  audioTocando=false;audioAtualInteracao=false;
 }
 /* "Boa": falta só um número pra alguma cartela em jogo. */
 function verificarBoa(){
@@ -1209,12 +1271,12 @@ function verificarBoa(){
     var faltam=e.score.faltando;
     for(var j=0;j<faltam.length;j++){
       var chave=e.cardId+':'+faltam[j];
-      if(!boaAnunciada[chave]){boaAnunciada[chave]=1;falarGravado('boa');return;}
+      if(!boaAnunciada[chave]){boaAnunciada[chave]=1;falarGravado(['boa','boa-oxente','boa-coracao'][boaVariacao++%3],false);return;}
     }
   }
 }
 
-/* ===== v17: pontos, ranking, suspense, modos, prêmio-brinde, reações =====
+/* ===== v18: pontos, ranking, suspense, modos, prêmio-brinde, reações =====
    Sem dinheiro/aposta: pontos são só diversão. Ranking é calculado igual
    em todo aparelho a partir das bolas sorteadas + cartelas (determinísticas),
    então sincroniza pelo polling que já existia, sem SQL novo. */
@@ -1313,6 +1375,7 @@ function celebrarCompletos(lista){
       if(novos.length&&state.drawn.length){
         fireConfetti();
         toastFun('🎉 '+e.nome+' completou '+novos[0]+'! +pontos no ranking');
+        if(Date.now()-ultimaLinhaFalada>20000){ultimaLinhaFalada=Date.now();falarInteracao('linha-visse');}
       }
     }
   });
@@ -1367,6 +1430,14 @@ function buscarPremio(){
    tabela bingo_reacoes existir (SQL opcional v17). */
 var reacoesSyncOk=true,reacoesVistas={},reacoesBaseline=false,ultimaReacaoLocal=0;
 function flutuarReacao(emoji,nome){
+  /* chuva de reações: o locutor comenta de vez em quando (limite 60s) */
+  var agoraR=Date.now();
+  reacoesJanela=reacoesJanela.filter(function(t){return agoraR-t<8000});
+  reacoesJanela.push(agoraR);
+  if(reacoesJanela.length>=5&&agoraR-ultimoComentarioReacao>60000){
+    ultimoComentarioReacao=agoraR;reacoesJanela=[];
+    falarInteracao(Math.random()<.5?'reacao-animada':'reacao-zoacao');
+  }
   var layer=document.querySelector('#reactionLayer');if(!layer)return;
   var d=document.createElement('div');d.className='floatReact';
   d.style.left=(6+Math.random()*84)+'%';
@@ -1409,7 +1480,7 @@ function comContagem(cb){
   var ov=document.querySelector('#countOverlay'),num=document.querySelector('#countNum');
   var passos=['3','2','1','JÁ! 🎱'],i=0;
   function passo(){
-    if(i>=passos.length){if(ov)ov.classList.remove('on');contagemAtiva=false;cb();return;}
+    if(i>=passos.length){if(ov)ov.classList.remove('on');contagemAtiva=false;falarGravado('valendo');cb();return;}
     if(num){num.textContent=passos[i];num.style.animation='none';void num.offsetWidth;num.style.animation='';}
     if(ov)ov.classList.add('on');
     i++;setTimeout(passo,i>=passos.length?520:680);
@@ -1545,15 +1616,26 @@ window.addEventListener('resize',function(){/* o raio é lido a cada quadro */})
    "Entrar com a CARTELA". Voltar/sair retorna pra tela limpa. */
 function mostrarTelaInicialLimpa(){
   var jf=$('#joinForm');if(jf)jf.classList.remove('on');
+  var cg=$('#createGroupForm');if(cg)cg.classList.remove('on');
   var rg=$('#roleGrid');if(rg)rg.style.display='';
   var ex=$('#entryExtras');if(ex)ex.style.display='flex';
-  var eg=$('#entryGroups');if(eg)eg.style.display='none';
+  var oa=$('#ownerArea');if(oa)oa.style.display='none';
   var cp=$('#cardPicker');if(cp)cp.classList.remove('on');
+}
+function abrirCriarGrupo(){
+  var rg=$('#roleGrid');if(rg)rg.style.display='none';
+  var ex=$('#entryExtras');if(ex)ex.style.display='none';
+  var oa=$('#ownerArea');if(oa)oa.style.display='none';
+  var jf=$('#joinForm');if(jf)jf.classList.remove('on');
+  var cg=$('#createGroupForm');if(cg)cg.classList.add('on');
+  var gn=$('#groupName');if(gn){gn.value=state.groupName||'';setTimeout(function(){gn.focus()},50);}
+  var rs=$('#roleScreen');if(rs)rs.scrollTop=0;
 }
 function abrirEntradaCartela(){
   var rg=$('#roleGrid');if(rg)rg.style.display='none';
   var ex=$('#entryExtras');if(ex)ex.style.display='none';
-  var eg=$('#entryGroups');if(eg)eg.style.display='none';
+  var cg=$('#createGroupForm');if(cg)cg.classList.remove('on');
+  var oa=$('#ownerArea');if(oa)oa.style.display='none';
   var cp=$('#cardPicker');if(cp)cp.classList.remove('on');
   $('#joinForm').classList.add('on');
   garantirCartelaSelecionada();atualizarInfoRetorno();
@@ -1573,45 +1655,7 @@ function addGroup(code,tipo){
   list.unshift({code:code,tipo:tipo||'',ts:Date.now()});
   saveGroups(list);renderGroups();
 }
-function renderGroups(){
-  var list=loadGroups();
-  var atual=state.room?state.room.id:'';
-  [['entryGroupsList',true],['groupsList',false]].forEach(function(par){
-    var el=document.getElementById(par[0]);if(!el)return;
-    if(!list.length){el.innerHTML='<div class="sub" style="margin-top:8px">Nenhum grupo gerado ainda neste aparelho.</div>';return}
-    el.innerHTML=list.map(function(g){
-      var cur=g.code===atual;
-      var btns='';
-      if(par[1]){
-        btns='<button class="ghost" data-group-orador="'+escHtml(g.code)+'">🎱 Orador</button>'
-            +'<button class="ghost" data-group-jogador="'+escHtml(g.code)+'">🎟 Jogador</button>';
-      }else if(cur){
-        btns='<span class="sub" style="color:#ffd166;font-weight:800">grupo atual</span>';
-      }else{
-        btns='<button class="ghost" data-group-enter="'+escHtml(g.code)+'">Entrar</button>';
-      }
-      btns+='<button class="ghost" data-group-copy="'+escHtml(g.code)+'">📋 Copiar</button>';
-      return '<div class="groupRow'+(cur?' current':'')+'"><div><span class="gcode">'+escHtml(g.code)+'</span>'
-        +(g.tipo?' <span class="sub">('+escHtml(g.tipo)+')</span>':'')+'</div><div class="gbtns">'+btns+'</div></div>';
-    }).join('');
-    el.querySelectorAll('[data-group-copy]').forEach(function(b){b.onclick=function(){
-      var code=b.getAttribute('data-group-copy');
-      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).catch(function(){});
-      b.textContent='✅ Copiado!';setTimeout(function(){b.textContent='📋 Copiar'},1500);
-    }});
-    el.querySelectorAll('[data-group-orador]').forEach(function(b){b.onclick=function(){entrarGrupoComoOrador(b.getAttribute('data-group-orador'))}});
-    el.querySelectorAll('[data-group-jogador]').forEach(function(b){b.onclick=function(){
-      var code=b.getAttribute('data-group-jogador');
-      var rc=$('#roomCode');if(rc)rc.value=code;
-      abrirEntradaCartela();
-    }});
-    el.querySelectorAll('[data-group-enter]').forEach(function(b){b.onclick=function(){
-      var code=b.getAttribute('data-group-enter');
-      if(state.role==='globo')entrarGrupoComoOrador(code);
-      else leaveRoom({openJoin:true,code:code});
-    }});
-  });
-}
+function renderGroups(){/* v18: sem lista de grupos na tela — cada um cria o seu grupo e passa o código */}
 function atualizarBotaoEntrar(){
   var btn=$('#btnJoin');if(!btn||btn.disabled)return;
   btn.textContent=state.chosenCardId?('Entrar no grupo com a cartela '+fmtCard(state.chosenCardId)):'Entrar no grupo com minha cartela';
@@ -1682,11 +1726,12 @@ function applyRole(){
   $('#cardSelectorPanel').style.display=(isGlobo&&!inRoom)?'block':'none';
   $('#roomPanel').style.display=inRoom?'block':'none';
   var pp=$('#panelPremio');if(pp)pp.style.display=isGlobo?'flex':'none';
+  var pf=$('#panelFalarTurma');if(pf)pf.style.display=isGlobo?'block':'none';
   try{mostrarPremio(localStorage.getItem('bingo.premio.'+(inRoom?state.room.id:'local'))||'')}catch(e){}
   $('#btnLeaveRoom').style.display=inRoom?'':'none';
   var bSwapCard=$('#btnSwapCard'),bSwapRoom=$('#btnSwapRoom'),bNewGroup=$('#btnNewGroup');
   if(bSwapCard)bSwapCard.style.display=isGlobo?'none':'';
-  if(bSwapRoom)bSwapRoom.textContent=isGlobo?'➕ Gerar novo grupo':'🔄 Trocar de grupo';
+  if(bSwapRoom)bSwapRoom.textContent=isGlobo?'➕ Criar outro grupo':'🔄 Trocar de grupo';
   if(bNewGroup)bNewGroup.style.display=isGlobo?'':'none';
   renderGroups();
   if(!isGlobo){state.selectedCardIds=state.userCardId?[state.userCardId]:[]}
@@ -1727,7 +1772,13 @@ function applyDraw(n,silencioso){
   renderCurrent(n,L);renderHistory();renderGlobeBalls();updateStats();
   if(state.autoMark)autoMarkAll(n);else renderCards();
   checkWinners();atualizarSuspense();
-  if(!silencioso){if(state.drawn.length===1)falarGravado('inicio');falarNumero(n);verificarBoa();}
+  if(!silencioso){
+    if(state.drawn.length===1)falarGravado('inicio');
+    falarNumero(n);verificarBoa();
+    if(state.drawn.length===38)falarInteracao('metade');
+    else if(state.drawn.length===65)falarInteracao('ultimas');
+    else if(state.speed<=1000&&state.drawn.length%15===0)falarInteracao('calma-robo');
+  }
 }
 function applyRemoteDraw(n,silencioso){
   if(state.drawn.some(function(d){return d.n===n}))return;
@@ -1936,7 +1987,7 @@ function announceWin(id,winnerName){
   pauseAuto();
   var card=getCard(id);
   var nome=winnerName||('Cartela '+id);
-  falarGravado(state.winMode==='full'?'bingo':'linha');
+  falarGravado(state.winMode==='full'?(['bingo','bingo-variacao'][bingoVariacao++%2]):(['linha','linha-visse'][linhaVariacao++%2]));
   var marks=state.marks[id]||new Set(['FREE']);var ds=new Set(state.drawn.map(function(d){return d.n}));
   card.grid.flat().forEach(function(v){if(v!=='FREE'&&ds.has(v))marks.add(v)});
   var wb=$('#winBox');
@@ -1973,7 +2024,7 @@ function pauseAuto(){if(!state.autoTimer)return;clearTimeout(state.autoTimer);st
 function toggleAuto(){state.autoTimer?pauseAuto():startAuto()}
 function doReset(broadcast){
   if(broadcast===undefined)broadcast=true;
-  pauseAuto();pararVoz();boaAnunciada={};celebradosV17={};celebradosInit=false;state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
+  pauseAuto();pararVoz();boaAnunciada={};reacoesJanela=[];celebradosV17={};celebradosInit=false;state.drawn=[];state.available=shuffleAll();state.winners=[];state.announced={};
   state.gameOver=false;state.winner=null;state.claimed=false;state.pendingDraws=[];
   var gb=$('#gameOverBanner');if(gb)gb.classList.remove('on');
   state.selectedCardIds.forEach(function(id){state.marks[id]=new Set(['FREE'])});saveMarks();
@@ -2006,7 +2057,7 @@ function setLocalRoomWarn(on){
 }
 function upsertRoom(code){
   var now=new Date().toISOString();
-  return sbPost('bingo_rooms?on_conflict=id',{id:code,status:state.drawn.length?'jogando':'aguardando',win_mode:state.winMode,speed:state.speed,created_by:'orador',created_at:now,updated_at:now},'resolution=merge-duplicates,return=minimal');
+  return sbPost('bingo_rooms?on_conflict=id',{id:code,status:state.drawn.length?'jogando':'aguardando',win_mode:state.winMode,speed:state.speed,created_by:(state.groupName||'orador'),created_at:now,updated_at:now},'resolution=merge-duplicates,return=minimal');
 }
 function trySyncLocalRoom(){
   if(!state.roomLocal||!state.room||state.room.mode!=='orador')return Promise.resolve(false);
@@ -2070,8 +2121,8 @@ function createRoom(attempt){
   attempt=attempt||0;
   var code=roomCodeGen();
   var now=new Date().toISOString();
-  return sbPost('bingo_rooms',{id:code,status:'aguardando',win_mode:state.winMode,speed:state.speed,created_by:'orador',created_at:now,updated_at:now})
-    .then(function(){return code})
+  return sbPost('bingo_rooms',{id:code,status:'aguardando',win_mode:state.winMode,speed:state.speed,created_by:(state.groupName||'orador'),created_at:now,updated_at:now})
+    .then(function(){limparSalasVelhas(48,code);return code})
     .catch(function(e){
       if(attempt<4)return createRoom(attempt+1);
       throw e;
@@ -2086,9 +2137,10 @@ function enterAsOrador(forceNew){
     localStorage.setItem('bingo.role','globo');
     localStorage.setItem('bingo.room',code);
     state.roomId=code;
-    $('#roomCodeBig').textContent=code;
+    $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
     addGroup(code,'orador');
     track('criou_sala');
+    falarInteracao('abertura-turma');
     hideRoleScreen();applyRole();
     setLocalRoomWarn(!!local);
     if(btn){btn.disabled=false;btn.style.opacity=1}
@@ -2120,7 +2172,7 @@ function entrarGrupoComoOrador(code){
     state.role='globo';state.roomId=code;
     localStorage.setItem('bingo.role','globo');
     localStorage.setItem('bingo.room',code);
-    $('#roomCodeBig').textContent=code;
+    $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
     addGroup(code,'orador');
     hideRoleScreen();applyRole();
     setLocalRoomWarn(!!local);
@@ -2138,9 +2190,14 @@ function entrarGrupoComoOrador(code){
 var gerandoGrupo=false;
 function gerarNovoGrupo(){
   if(gerandoGrupo)return;
-  if(state.room&&state.role==='globo'&&!confirm('Gerar um grupo novo?\nO grupo atual ('+state.room.id+') continua na lista e você pode voltar nele.'))return;
+  var nomeGrupo=prompt('Nome do novo grupo:',state.groupName||'');
+  if(nomeGrupo===null)return;
+  nomeGrupo=nomeGrupo.trim();
+  if(nomeGrupo.length<2){alert('Dê um nome pro grupo (ao menos 2 letras). Ex.: Claudinho');return;}
+  state.groupName=nomeGrupo;try{localStorage.setItem('bingo.groupName',nomeGrupo)}catch(e){}
+  if(state.room&&state.role==='globo'&&!confirm('Criar o grupo "'+nomeGrupo+'"?\nUm código novo será gerado pra passar pra turma.'))return;
   gerandoGrupo=true;
-  var botoes=[$('#btnSwapRoom'),$('#btnNewGroup'),$('#btnNewGroupEntry')];
+  var botoes=[$('#btnSwapRoom'),$('#btnNewGroup')];
   botoes.forEach(function(b){if(b)b.disabled=true});
   createRoom().then(function(code){return{code:code,local:false}})
     .catch(function(){return{code:roomCodeGen(),local:true}})
@@ -2152,11 +2209,11 @@ function gerarNovoGrupo(){
       state.role='globo';state.roomId=nova.code;
       localStorage.setItem('bingo.role','globo');
       localStorage.setItem('bingo.room',nova.code);
-      $('#roomCodeBig').textContent=nova.code;
+      $('#roomCodeBig').textContent=nova.code;mostrarNomeGrupo();
       addGroup(nova.code,'orador');
       hideRoleScreen();applyRole();
       setLocalRoomWarn(!!nova.local);
-      avisoTroca('➕ Grupo novo '+nova.code+' gerado — passe esse código para a galera entrar. Os outros grupos continuam na lista.');
+      avisoTroca('➕ Grupo "'+state.groupName+'" criado! Código '+nova.code+' — passe esse código para a galera entrar.');falarInteracao('abertura-turma');
       track('gerou_grupo');
     })
     .then(function(){
@@ -2185,9 +2242,10 @@ function joinRoom(code,nome){
   var btn=$('#btnJoin');btn.disabled=true;btn.textContent='Entrando com a cartela '+fmtCard(escolhida)+'...';
   errEl.textContent='';
   var restaurarBtn=function(){btn.disabled=false;atualizarBotaoEntrar()};
-  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status,winner_name,win_mode,speed')
+  sbGet('bingo_rooms?id=eq.'+encodeURIComponent(code)+'&select=id,status,winner_name,win_mode,speed,created_by')
     .then(function(rows){
       if(!rows||!rows.length)throw new Error('grupo-nao-encontrado');
+      if(rows[0].created_by&&rows[0].created_by!=='orador'){state.groupName=rows[0].created_by;try{localStorage.setItem('bingo.groupName',state.groupName)}catch(e){}}
       var room=rows[0];
       if(room.status==='encerrado')throw new Error('grupo-encerrado:'+(room.winner_name||''));
       state.winMode=room.win_mode||'full';state.speed=room.speed||3500;
@@ -2228,7 +2286,7 @@ function joinRoom(code,nome){
       localStorage.setItem('bingo.room',code);
       localStorage.setItem('bingo.lastGroup',code);
       localStorage.setItem('bingo.card.'+code,cid);
-      $('#roomCodeBig').textContent=code;
+      $('#roomCodeBig').textContent=code;mostrarNomeGrupo();
       addGroup(code,'jogador');
       track('entrou_sala');
       hideRoleScreen();applyRole();
@@ -2342,6 +2400,116 @@ function pollOnce(){
       renderPlayers();atualizarSuspense();buscarPremio();buscarReacoes();
     })
     .then(function(){state.polling=false},function(e){state.polling=false;throw e});
+}
+function mostrarNomeGrupo(){
+  var el=document.querySelector('#groupNameBig');
+  if(el)el.textContent=state.groupName?('Grupo '+state.groupName):'Seu grupo';
+}
+/* Apaga uma sala inteira do servidor: bolas, vencedores, jogadores,
+   reações e a sala. Tabelas que não existirem são ignoradas; a sala
+   é a última e o erro dela é propagado. */
+function apagarSalaServidor(code){
+  code=normalizeRoomCode(code);
+  var filhos=['bingo_draws','bingo_winners','bingo_players','bingo_reacoes'];
+  var seq=Promise.resolve();
+  filhos.forEach(function(t){
+    seq=seq.then(function(){return sbDelete(t+'?room_id=eq.'+encodeURIComponent(code)).catch(function(){})});
+  });
+  return seq.then(function(){return sbDelete('bingo_rooms?id=eq.'+encodeURIComponent(code))});
+}
+/* Limpeza automática: salas sem movimento há mais de 48h são apagadas
+   ao criar uma sala nova (melhor esforço, sem travar a criação). */
+function limparSalasVelhas(horas,exceto){
+  var limite=new Date(Date.now()-(horas||48)*3600*1000).toISOString();
+  return sbGet('bingo_rooms?updated_at=lt.'+encodeURIComponent(limite)+'&select=id&limit=50')
+    .then(function(rows){
+      var velhas=(rows||[]).filter(function(r){return r.id!==exceto});
+      var seq=Promise.resolve(),apagadas=0;
+      velhas.forEach(function(r){
+        seq=seq.then(function(){return apagarSalaServidor(r.id).then(function(){apagadas++}).catch(function(){})});
+      });
+      return seq.then(function(){return apagadas});
+    }).catch(function(){return 0});
+}
+/* Orador encerra o próprio jogo e limpa a sala do servidor. */
+function encerrarJogoLimpar(){
+  if(!state.room||state.role!=='globo')return;
+  var code=state.room.id;
+  if(!confirm('Encerrar o jogo e limpar o grupo '+code+'?\nA sala, os jogadores, as bolas e as reações serão apagados do servidor. Não dá pra desfazer.'))return;
+  var btn=$('#btnEndClean');if(btn){btn.disabled=true;btn.textContent='Limpando...';}
+  apagarSalaServidor(code).then(function(){
+    saveGroups(loadGroups().filter(function(g){return g.code!==code}));
+    try{localStorage.removeItem('bingo.premio.'+code);localStorage.removeItem('bingo.card.'+code);}catch(e){}
+    if(btn){btn.disabled=false;btn.textContent='🏁 Encerrar jogo e limpar';}
+    leaveRoom({openJoin:false});
+    avisoTroca('🏁 Jogo encerrado e grupo '+code+' apagado do servidor. Obrigado, turma!');
+  }).catch(function(){
+    if(btn){btn.disabled=false;btn.textContent='🏁 Encerrar jogo e limpar';}
+    alert('Não consegui apagar a sala agora (sem internet?). Tente de novo quando a conexão voltar.');
+  });
+}
+/* Área do dono: login da Central (admin/mestre) lista e apaga salas.
+   Jogador comum não vê; a tela é discreta na entrada. */
+function sessaoAdmin(){
+  try{var s=JSON.parse(localStorage.getItem('mk-sessao-bingo-2.0')||'null');
+    return (s&&s.admin===true&&s.exp>Date.now())?s:null;}catch(e){return null}
+}
+function sha256hexTxt(txt){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt)).then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+  });
+}
+function abrirAreaDono(){
+  var oa=$('#ownerArea');if(!oa)return;
+  var abrir=oa.style.display==='none';
+  oa.style.display=abrir?'block':'none';
+  if(abrir&&sessaoAdmin())mostrarPainelDono();
+}
+function mostrarPainelDono(){
+  var l=$('#ownerLogin'),pn=$('#ownerPanel');
+  if(l)l.style.display='none';if(pn)pn.style.display='block';
+  listarSalasDono();
+}
+function entrarAreaDono(){
+  var login=($('#ownerUser').value||'').trim().toLowerCase();
+  var senha=$('#ownerPass').value||'';
+  var err=$('#ownerErr');
+  if(!login||!senha){err.textContent='Digite o login e a senha da Central.';return;}
+  err.textContent='Conferindo...';
+  sha256hexTxt(login+'|'+senha).then(function(hash){
+    return sbGet('logins?login=eq.'+encodeURIComponent(login)+'&select=login,senha_hash,ativo,nome,admin')
+      .then(function(rows){
+        var reg=rows&&rows[0];
+        var admin=reg&&(reg.admin===true||login==='claudinho');
+        if(!reg||reg.ativo!==true||reg.senha_hash!==hash||!admin)throw new Error('sem-acesso');
+        try{localStorage.setItem('mk-sessao-bingo-2.0',JSON.stringify({nome:reg.nome,login:login,admin:true,exp:Date.now()+12*3600*1000}))}catch(e){}
+        err.textContent='';mostrarPainelDono();
+      });
+  }).catch(function(){err.textContent='Login sem acesso de administrador ou senha errada.';});
+}
+function listarSalasDono(){
+  var el=$('#ownerRoomsList');if(!el)return;
+  el.innerHTML='<div class="sub">Carregando salas...</div>';
+  sbGet('bingo_rooms?select=id,status,created_by,created_at,updated_at&order=updated_at.desc&limit=100')
+    .then(function(rows){
+      if(!rows||!rows.length){el.innerHTML='<div class="sub">Nenhuma sala no servidor. 🎉</div>';return;}
+      el.innerHTML=rows.map(function(r){
+        var quando=r.updated_at?new Date(r.updated_at).toLocaleString('pt-BR'):'';
+        var nome=(r.created_by&&r.created_by!=='orador')?('Grupo '+escHtml(r.created_by)+' · '):'';
+        return '<div class="groupRow"><div><span class="gcode">'+escHtml(r.id)+'</span> <span class="sub">'+nome+escHtml(r.status||'')+' · '+quando+'</span></div>'
+          +'<div class="gbtns"><button class="ghost" data-owner-del="'+escHtml(r.id)+'">🗑 Apagar</button></div></div>';
+      }).join('');
+      el.querySelectorAll('[data-owner-del]').forEach(function(b){
+        b.onclick=function(){
+          var code=b.getAttribute('data-owner-del');
+          if(!confirm('Apagar a sala '+code+' e todos os dados dela do servidor? Não dá pra desfazer.'))return;
+          b.disabled=true;b.textContent='Apagando...';
+          apagarSalaServidor(code).then(function(){listarSalasDono();})
+            .catch(function(){b.disabled=false;b.textContent='🗑 Apagar';alert('Não consegui apagar agora. Confira a internet.');});
+        };
+      });
+    })
+    .catch(function(){el.innerHTML='<div class="sub">Não consegui listar as salas (sem internet?).</div>';});
 }
 function resetRoom(){
   if(!state.room||state.role!=='globo')return;
@@ -2486,8 +2654,25 @@ window.addEventListener('DOMContentLoaded',function(){
   renderGroups();
   if(salaParam)abrirEntradaCartela();else mostrarTelaInicialLimpa();
 
-  $('#chooseGlobo').onclick=function(){enterAsOrador(false)};
-  $('#btnNewGroupEntry').onclick=function(){gerarNovoGrupo()};
+  $('#chooseGlobo').onclick=function(){abrirCriarGrupo()};
+  $('#btnCreateGroupBack').onclick=function(){mostrarTelaInicialLimpa()};
+  $('#btnCreateGroup').onclick=function(){
+    var nome=($('#groupName').value||'').trim();
+    var err=$('#createGroupErr');
+    if(nome.length<2){err.textContent='Dê um nome pro grupo (ao menos 2 letras). Ex.: Claudinho';return;}
+    err.textContent='';
+    state.groupName=nome;try{localStorage.setItem('bingo.groupName',nome)}catch(e){}
+    enterAsOrador(true);
+  };
+  $('#groupName').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnCreateGroup').click()});
+  $('#btnOwnerArea').onclick=abrirAreaDono;
+  $('#btnOwnerLogin').onclick=entrarAreaDono;
+  $('#ownerPass').addEventListener('keydown',function(e){if(e.key==='Enter')entrarAreaDono()});
+  $('#btnOwnerRefresh').onclick=listarSalasDono;
+  $('#btnOwnerCleanOld').onclick=function(){
+    if(!confirm('Apagar todas as salas sem movimento há mais de 48 horas?'))return;
+    limparSalasVelhas(48,null).then(function(n){alert(n+' sala(s) antiga(s) apagada(s).');listarSalasDono();});
+  };
   $('#btnNewGroup').onclick=function(){gerarNovoGrupo()};
   $('#chooseUser').onclick=function(){abrirEntradaCartela()};
   $('#btnAutoCard').onclick=function(){gerarCartelaAutomatica();var e=$('#joinErr');if(e)e.textContent=''};
@@ -2497,7 +2682,8 @@ window.addEventListener('DOMContentLoaded',function(){
     $('#btnPickCard').textContent=abrir?'Fechar números':'Escolher número';
   };
   $('#btnJoinBack').onclick=function(){mostrarTelaInicialLimpa()};
-  $('#btnToggleGroups').onclick=function(){var eg=$('#entryGroups');var abrir=eg.style.display==='none';eg.style.display=abrir?'block':'none';if(abrir)renderGroups()};
+  var bec=$('#btnEndClean');if(bec)bec.onclick=encerrarJogoLimpar;
+  document.querySelectorAll('[data-falar]').forEach(function(b){b.onclick=function(){falarInteracao(b.getAttribute('data-falar'))}});
   $('#btnJoin').onclick=function(){joinRoom($('#roomCode').value,$('#playerName').value)};
   $('#roomCode').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
   $('#playerName').addEventListener('keydown',function(e){if(e.key==='Enter')joinRoom($('#roomCode').value,$('#playerName').value)});
@@ -2611,6 +2797,9 @@ window.addEventListener('DOMContentLoaded',function(){
       <li>Acompanhe o ranking ao vivo: acertos, linhas e a BOA valem pontos de diversão.</li>
       <li>Use as reações rápidas para torcer junto com a sala.</li>
       <li>Orador: toque em “Modo TV” para compartilhar em tela cheia numa TV.</li>
+      <li>Crie seu grupo com nome próprio: o sistema gera o código e a turma entra com ele.</li>
+      <li>Orador: use “Falar com a turma” para a voz gravada interagir com os jogadores.</li>
+      <li>Ao terminar, “Encerrar jogo e limpar” apaga a sala do servidor.</li>
     </ol>
   </div>
 </div>

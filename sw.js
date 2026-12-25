@@ -1,7 +1,7 @@
-/* MK Bingos — service worker v17
+/* MK Bingos — service worker v18
    Rede primeiro para a pagina (atualizacao aparece na hora);
    cache so como reserva offline. */
-var CACHE = "mk-bingos-v17";
+var CACHE = "mk-bingos-v18";
 var ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,8 @@ var ASSETS = [
   "./icon-1024.png",
   "./icon-maskable-512.png",
   "./tutorial-bingo.mp4",
-  "./audio-voz.mp3"
+  "./audio-voz.mp3",
+  "./audio-interacao.mp3"
 ];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return Promise.all(ASSETS.map(function(u){ return c.add(u).catch(function(){}); })); }).catch(function(){}));
