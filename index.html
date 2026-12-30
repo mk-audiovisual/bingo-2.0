@@ -559,7 +559,7 @@ try{obs=new MutationObserver(function(){tentar()});
 <div id="mk-gate" style="display:none" role="dialog" aria-label="Acesso restrito">
   <div class="mk-box" id="mk-gate-check">
     <div class="mk-logo">🔒</div>
-    <h1>MK Bingos <span style="color:#f5d76e">v21</span></h1><p>Verificando acesso...</p>
+    <h1>MK Bingos <span style="color:#f5d76e">v22</span></h1><p>Verificando acesso...</p>
     <div class="mk-spin"></div>
     <p>Um momento, conferindo com a Central.</p>
   </div>
@@ -570,7 +570,7 @@ try{obs=new MutationObserver(function(){tentar()});
   </div>
   <div class="mk-box" id="mk-gate-login" style="display:none">
     <div class="mk-logo">🔐</div>
-    <h1>MK Bingos v21 — Entrar no sistema</h1>
+    <h1>MK Bingos v22 — Entrar no sistema</h1>
     <p>Digite seu login e sua senha para continuar.</p>
     <input id="mk-gate-user" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
     <input id="mk-gate-pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -598,7 +598,7 @@ try{obs=new MutationObserver(function(){tentar()});
       <h1>MK Bingos</h1>
       <div class="mk-balls" aria-hidden="true"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     </div>
-    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v21</span></div>
+    <div style="text-align:center;margin:10px 0 4px"><span class="versionBadge">v22</span></div>
     <div class="roleGrid" id="roleGrid">
       <button class="roleCard" id="chooseGlobo">
         <div class="icon">🎱</div><h3>Entrar como ORADOR</h3>
@@ -699,7 +699,7 @@ try{obs=new MutationObserver(function(){tentar()});
     <div class="brand">
       <img class="mklogo" src="icon-192.png" alt="MK Bingos">
       <div><h1>MK Bingos</h1>
-        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v21</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
+        <div class="sub"><span id="appVersion" style="font-weight:900;color:#111;background:linear-gradient(135deg,#d4af37,#f5d76e);padding:2px 10px;border-radius:999px">v22</span> · <span id="roleBadge"></span> · <span class="net"><span class="dot" id="netDot"></span><span id="netText">conectando...</span></span></div>
       </div>
     </div>
     <div class="controls">
@@ -1159,8 +1159,11 @@ function letterFor(n){for(const L of LETTERS){const[lo,hi]=RANGES[L];if(n>=lo&&n
 function loadMarks(){try{const v=JSON.parse(localStorage.getItem('bingo.marks'))||{};const o={};for(const k in v)o[k]=new Set(v[k]);return o}catch{return{}}}
 function saveMarks(){try{const o={};for(const k in state.marks)o[k]=[...state.marks[k]];localStorage.setItem('bingo.marks',JSON.stringify(o))}catch(e){}}
 
-/* ---------- Supabase (mesmo projeto da Central) ---------- */
-var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
+/* ---------- Servidor MK local (v22) ----------
+   Salas/jogadores/bolas/podio/reações moram no computador do dono.
+   Sem login para orador/jogador. A chave do servidor nunca vai no link;
+   só o endereço público, para o jogador achar a mesma sala. */
+var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co"; /* legado: trava/uso, nao o jogo */
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
 function sbHeaders(){return{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"}}
 function sbFetch(url,opts,ms){
@@ -1170,19 +1173,77 @@ function sbFetch(url,opts,ms){
   return fetch(url,o).then(function(r){if(t)clearTimeout(t);return r},
     function(e){if(t)clearTimeout(t);throw e});
 }
-function sbGet(path){return sbFetch(SB_URL+"/rest/v1/"+path,{headers:sbHeaders()},8000)
-  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+var _bingoBasePromise=null,_bingoBaseAtual="";
+function _bingoCandidatos(){
+  var lista=[],vistos={};
+  function add(u){
+    u=String(u||"").trim().replace(/\/+$/,"");
+    if(!u||vistos[u])return;
+    if(!/^https:\/\//i.test(u)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(u))return;
+    vistos[u]=1;lista.push(u);
+  }
+  try{add(new URLSearchParams(location.search).get("servidor"))}catch(e){}
+  try{add(localStorage.getItem("bingo.servidor"))}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}");add(c.url)}catch(e){}
+  add("https://casa.mkaudiovisualoficial.com.br");
+  add("https://sort-time-sci-foster.trycloudflare.com");
+  if(location.protocol==="http:")add("http://127.0.0.1:8787");
+  return lista;
+}
+function _bingoBase(){
+  if(_bingoBasePromise)return _bingoBasePromise;
+  _bingoBasePromise=(async function(){
+    for(var u of _bingoCandidatos()){
+      try{
+        var r=await sbFetch(u+"/api/saude",{cache:"no-store"},3500);
+        if(!r.ok)continue;
+        var j=await r.json();
+        if(j&&j.servico==="Servidor MK"&&Number(j.versao||0)>=25){
+          _bingoBaseAtual=u;
+          try{localStorage.setItem("bingo.servidor",u)}catch(e){}
+          return u;
+        }
+      }catch(e){}
+    }
+    _bingoBasePromise=null;
+    throw new Error("Servidor MK do bingo nao encontrado");
+  })();
+  return _bingoBasePromise;
+}
+async function _bingoPedido(path,opts){
+  var base=await _bingoBase();
+  var r=await sbFetch(base+"/api/bingo/rest/"+path,opts||{},8000);
+  if(!r.ok){_bingoBasePromise=null;throw new Error("http "+r.status)}
+  var txt=await r.text();
+  try{return JSON.parse(txt)}catch(e){return txt}
+}
+function sbGet(path){
+  if(/^logins\?/.test(path)){
+    /* Area do dono: espelho local atras da chave ja guardada no aparelho.
+       Jogador/orador nunca passam por aqui. */
+    return (async function(){
+      var cfg={};try{cfg=JSON.parse(localStorage.getItem("mk-casa-cfg-v1")||"{}")}catch(e){}
+      if(!cfg.chave)throw new Error("sem-chave-dono");
+      var base=await _bingoBase();
+      var r=await sbFetch(base+"/api/documentos/central-mk/logins-espelho",
+        {headers:{"X-MK-Chave":cfg.chave}},8000);
+      if(!r.ok)throw new Error("http "+r.status);
+      var doc=await r.json(),linhas=(doc.dados&&doc.dados.linhas)||[];
+      var m=path.match(/login=eq\.([^&]+)/),login=m?decodeURIComponent(m[1]):"";
+      return linhas.filter(function(x){return String(x.login||"").toLowerCase()===login.toLowerCase()});
+    })();
+  }
+  return _bingoPedido(path,{headers:{"Content-Type":"application/json"}});
+}
 function sbPost(table,body,prefer){
-  var h=sbHeaders();if(prefer)h.Prefer=prefer;
-  return sbFetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:h,body:JSON.stringify(body)},8000)
-  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}})})}
+  var h={"Content-Type":"application/json"};if(prefer)h.Prefer=prefer;
+  return _bingoPedido(table,{method:"POST",headers:h,body:JSON.stringify(body)});
+}
 function sbPatch(path,body,prefer){
-  var h=sbHeaders();if(prefer)h.Prefer=prefer;
-  return sbFetch(SB_URL+"/rest/v1/"+path,{method:"PATCH",headers:h,body:JSON.stringify(body)},8000)
-  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text().then(function(t){try{return JSON.parse(t)}catch(e){return t}})})}
-function sbDelete(path){
-  return sbFetch(SB_URL+"/rest/v1/"+path,{method:"DELETE",headers:sbHeaders()},8000)
-  .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r})}
+  var h={"Content-Type":"application/json"};if(prefer)h.Prefer=prefer;
+  return _bingoPedido(path,{method:"PATCH",headers:h,body:JSON.stringify(body)});
+}
+function sbDelete(path){return _bingoPedido(path,{method:"DELETE"})}
 
 const state={
   role:localStorage.getItem('bingo.role')||null,
@@ -1276,7 +1337,7 @@ function tocarProximo(){
   var geracao=++audioGeracao;
   var a=garantirAudio(interacao||!AUDIO_MAPA[nome]);
   var inicio=trecho[0],duracao=trecho[1];
-  /* v21: a bola cai JUNTO com o comeco da fala. O inicio real e o evento
+  /* v22: a bola cai JUNTO com o comeco da fala. O inicio real e o evento
      "playing" (depois do seek no sprite); se ele nao vier, um timeout de
      seguranca revela a bola pra o jogo nunca travar esperando audio. */
   var seguranca=setTimeout(function(){if(geracao===audioGeracao)dispararInicio(item);},700);
@@ -1951,7 +2012,7 @@ function drawNext(aoTerminar){
   if(state.gameOver||state.aguardandoDecisao)return false;
   if(state.bolaPendente!==null)return false; /* ja tem bola esperando a voz */
   if(state.available.length===0)return false;
-  /* v21: a bola e escolhida, mas NAO cai, NAO grava no servidor e NAO
+  /* v22: a bola e escolhida, mas NAO cai, NAO grava no servidor e NAO
      vai pros jogadores enquanto o locutor ainda esta falando a anterior.
      Ela so aparece junto com o comeco da fala dela (onStart). */
   var n=state.available.shift();
@@ -2484,7 +2545,7 @@ function startAuto(){
   if(state.autoAtivo)return;
   state.autoAtivo=true;
   $('#btnAuto').textContent='⏸ Pausar';renderTV();
-  /* v21: o relogio conta a partir da QUEDA da bola. Se a fala (numero,
+  /* v22: o relogio conta a partir da QUEDA da bola. Se a fala (numero,
      boa, bingo) dura mais que a velocidade — turbo de 1s, por exemplo —
      a proxima bola so e pedida quando a fala do numero termina, e mesmo
      assim ela espera qualquer fala restante pra cair junto com a voz. */
@@ -3319,7 +3380,7 @@ window.addEventListener('DOMContentLoaded',function(){
     else{var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
   };
   $('#btnShareLink').onclick=function(){
-    var link=location.origin+location.pathname+'?sala='+(state.room?state.room.id:'');
+    var link=location.origin+location.pathname+'?sala='+(state.room?state.room.id:'')+(_bingoBaseAtual?'&servidor='+encodeURIComponent(_bingoBaseAtual):'');
     var done=function(){var b=$('#btnShareLink');b.textContent='✅ Link copiado!';setTimeout(function(){b.textContent='🔗 Copiar link da sala'},1500)};
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done).catch(function(){})}
     else{var t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
@@ -3478,16 +3539,19 @@ async function ciclo(){
   if(ocupado||document.visibilityState==="hidden")return;
   ocupado=true;
   try{
-    var r=await fetch(SB_URL+"/rest/v1/sistemas?codigo=eq."+encodeURIComponent(APP)+"&select=travado",{headers:cab(),cache:"no-store"});
-    if(!r.ok)throw new Error("http "+r.status);
-    var rows=await r.json();
-    var travado=!!(rows&&rows[0]&&rows[0].travado===true);
-    /* Logins ativos sem hash de senha: so existencia, sistema e admin. */
-    var r2=await fetch(SB_URL+"/rest/v1/logins?ativo=eq.true&select=login,sistemas,admin",{headers:cab(),cache:"no-store"});
-    if(!r2.ok)r2=await fetch(SB_URL+"/rest/v1/logins?ativo=eq.true&select=login,sistemas",{headers:cab(),cache:"no-store"});
-    if(!r2.ok)throw new Error("http "+r2.status);
-    var logins=await r2.json();if(!Array.isArray(logins))logins=[];
-    var temLogin=logins.some(function(x){return temSistema(x.sistemas)});
+    /* v22: trava vem do Servidor MK local; bingo abre sem login. */
+    var bases=[];try{var _srv=localStorage.getItem("bingo.servidor");if(_srv)bases.push(_srv)}catch(e){}
+    bases.push("https://casa.mkaudiovisualoficial.com.br","https://sort-time-sci-foster.trycloudflare.com");
+    var travado=null;
+    for(var _b of bases){
+      try{
+        var r=await fetch(_b.replace(/\/+$/,"")+"/api/bingo/trava",{cache:"no-store"});
+        if(!r.ok)continue;
+        var _j=await r.json();travado=!!_j.travado;break;
+      }catch(e){}
+    }
+    if(travado===null)throw new Error("servidor-mk-fora");
+    var logins=[],temLogin=false;
     try{localStorage.setItem(TRAVA,JSON.stringify({travado:travado,temLogin:temLogin,ts:Date.now()}))}catch(e){}
     var s=sessao();
     if(travado){
